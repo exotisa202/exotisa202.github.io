@@ -2,7 +2,7 @@
 title: Judging a Book by Its Cover
 description: Hybrid CNN and Content-Based Image Retrieval (CBIR) system for classifying book genres from cover images.
 github: exotisa202/Judging-A-Book-By-Its-Cover---A-Machine-Learning-Project
-importance: 3
+importance: 4
 category: research
 related_publications:
   - disa2023bookcover

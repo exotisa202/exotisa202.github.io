@@ -39,14 +39,18 @@
 }
 
 @misc{disa2024commonsense,
-  abbr = {Thesis},
-  title = {Augmenting Transformer Architecture with External Knowledge for Commonsense Reasoning},
-  author = {Disa, Afroza Parvin},
+  abbr = {BUET Thesis},
+  title = {Augmenting Transformer Architecture with External Knowledge Sources for Enhanced Commonsense Reasoning},
+  author = {Tasnim, Zarin and Pappu, Kowsar Mahmud and Disa, Afroza Parvin and Ali, Muhammad Masroor},
   year = {2024},
-  note = {Undergraduate Thesis, Department of CSE, BUET},
-  tldr = {Integrates ConceptNet and Wiktionary knowledge into an ELECTRA-based transformer to improve performance on CommonsenseQA.},
-  abstract = {Undergraduate thesis exploring knowledge-enhanced transformer architectures for commonsense question answering. Integrates external structured and lexical information from ConceptNet, Wiktionary, and training data into an ELECTRA-based model, achieving improved performance over the baseline on CommonsenseQA.},
-  selected = {false},
+  note = {Department of Computer Science and Engineering, BUET},
+  preview = {kear-commonsense.png},
+  code = {https://github.com/exotisa202/kear-commonsense-reasoning},
+  website = {https://exotisa202.github.io/projects/kear-commonsense-reasoning/},
+  tldr = {Integrates ConceptNet, Wiktionary, and training-set knowledge into ELECTRA-base (110M) via Knowledgeable External Attention (KEAR), lifting CommonsenseQA accuracy from 75.0% to 79.19% without adding model parameters.},
+  abstract = {In order to incorporate world context and outside knowledge without scaling transformer parameter counts, this study investigates augmenting an ELECTRA-base (110M) discriminator with Knowledgeable External Attention for Commonsense Reasoning (KEAR). External knowledge tokens retrieved from ConceptNet 5.5 relation triples, Wiktionary definitions, and CommonsenseQA training examples are concatenated directly with the tokenized question-choice input (H0 = [X; K]) so scaled dot-product attention can reason jointly over internal and external context. On the CommonsenseQA development set, ELECTRA-base + KEAR lifts accuracy from 75.0% to 79.19% (+4.19 percentage points) with zero added parameters, outperforming fine-tuned GPT-3 175B (73.0%) on a single GPU.},
+  additional_info = {Trained on a single GPU (AdamW, batch size <= 48, 10 epochs). Key result: ELECTRA-base (110M) improves from 75.0% to 79.19% on CommonsenseQA dev (+4.19 pp), beating fine-tuned GPT-3 175B (73.0%).},
+  selected = {true},
   bibtex_show = {true}
 }
 

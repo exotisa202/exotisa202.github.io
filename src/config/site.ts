@@ -200,7 +200,13 @@ export const site = {
           more: 'Full bio',
           expand: 'Enlarge figure',
           close: 'Close figure',
-          studies: {} as Record<string, { image: string; alt: string; venue?: string }>,
+          studies: {
+            disa2024commonsense: {
+              image: 'kear-commonsense.png',
+              alt: 'KEAR external-attention pipeline combining ConceptNet, Wiktionary, and training data with ELECTRA-base, lifting CommonsenseQA accuracy from 75.0% to 79.19%.',
+              venue: 'BUET CSE Thesis',
+            },
+          } as Record<string, { image: string; alt: string; venue?: string }>,
         },
         /** Show one supporting section at a time below research and tools. */
         readingTabs: {
@@ -400,6 +406,14 @@ export const site = {
             link: 'Read my CV',
           },
           {
+            command: '/kear',
+            keywords: ['kear', 'commonsense', 'commonsenseqa', 'electra', 'conceptnet', 'wiktionary', 'thesis'],
+            answer:
+              'Our BUET thesis augments ELECTRA-base (110M) with Knowledgeable External Attention (KEAR) using ConceptNet, Wiktionary, and training-set examples — lifting CommonsenseQA dev accuracy from 75.0% to 79.19% (+4.19 pp), beating fine-tuned GPT-3 175B (73.0%).',
+            href: '/projects/kear-commonsense-reasoning/',
+            link: 'Explore KEAR thesis',
+          },
+          {
             command: '/about',
             keywords: ['who', 'whoami', 'afroza', 'parvin', 'disa', 'bio', 'about'],
             answer:
@@ -471,7 +485,7 @@ export const site = {
         parvez2026velocity: 'Accepted',
         disa2026promptsafety: 'In progress',
         disa2026trajectory: 'Under review',
-        disa2024commonsense: 'Undergraduate thesis',
+        disa2024commonsense: 'BUET Thesis',
         disa2024sentiment: 'Research project',
         disa2023bookcover: 'ML project',
       } as Record<string, string>,
@@ -759,12 +773,14 @@ export const site = {
     interactivePreview: true,
     title: 'Selected work',
     viewAllLabel: 'View all projects',
-    projects: ['object-velocity-inference', 'graded-prompt-safety', 'ray-tracing'] as string[],
+    projects: ['object-velocity-inference', 'graded-prompt-safety', 'kear-commonsense-reasoning', 'ray-tracing'] as string[],
     summaries: {
       'object-velocity-inference':
         'YOLOv9, DeepSORT, and kinematic constraints for vehicle velocity estimation at intersections.',
       'graded-prompt-safety':
         'LoRA-tuned 14B–32B language models and ensembles for Bangla and code-mixed prompt safety.',
+      'kear-commonsense-reasoning':
+        'ELECTRA-base (110M) augmented with ConceptNet, Wiktionary, and training-set knowledge (79.19% CSQA).',
       'ray-tracing':
         'C++ ray tracer with an interactive OpenGL preview and BMP output.',
     } as Record<string, string>,
@@ -853,7 +869,7 @@ export const site = {
     },
     maxAuthorLimit: 6 as number | undefined,
     rememberSearch: true,
-    thumbnails: false,
+    thumbnails: true,
     authorLastName: 'Disa' as string | undefined,
     previewDir: '/assets/img/publication_preview/',
     pdfDir: '/assets/pdf/',
