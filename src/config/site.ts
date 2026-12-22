@@ -206,6 +206,11 @@ export const site = {
               alt: 'KEAR external-attention pipeline combining ConceptNet, Wiktionary, and training data with ELECTRA-base, lifting CommonsenseQA accuracy from 75.0% to 79.19%.',
               venue: 'BUET CSE Thesis',
             },
+            disa2024sentiment: {
+              image: 'ureporter-sentiment.png',
+              alt: 'Three-stage uReporter multilingual emotion analysis pipeline across 124 anonymous reports with GPT-4o translation, NRC Lexicon, and 6 Hugging Face transformers.',
+              venue: 'ACM CSCW',
+            },
           } as Record<string, { image: string; alt: string; venue?: string }>,
         },
         /** Show one supporting section at a time below research and tools. */
@@ -414,6 +419,14 @@ export const site = {
             link: 'Explore KEAR thesis',
           },
           {
+            command: '/ureporter',
+            keywords: ['ureporter', 'sentiment', 'emotion', 'bangladesh', 'crisis', 'cscw', 'lexicon', 'roberta', 'xlm'],
+            answer:
+              'Our uReporter study analyzes 124 anonymous crisis reports in English, Bangla, and Romanized Bangla using GPT-4o translation, the NRC Emotion Lexicon, and six Hugging Face transformer models (submitted to ACM CSCW).',
+            href: '/projects/ureporter-sentiment-analysis/',
+            link: 'Explore uReporter study',
+          },
+          {
             command: '/about',
             keywords: ['who', 'whoami', 'afroza', 'parvin', 'disa', 'bio', 'about'],
             answer:
@@ -486,7 +499,7 @@ export const site = {
         disa2026promptsafety: 'In progress',
         disa2026trajectory: 'Under review',
         disa2024commonsense: 'BUET Thesis',
-        disa2024sentiment: 'Research project',
+        disa2024sentiment: 'Submitted',
         disa2023bookcover: 'ML project',
       } as Record<string, string>,
       /** Short linked announcements for the homepage, keyed by Markdown entry ID. */
@@ -773,7 +786,7 @@ export const site = {
     interactivePreview: true,
     title: 'Selected work',
     viewAllLabel: 'View all projects',
-    projects: ['object-velocity-inference', 'graded-prompt-safety', 'kear-commonsense-reasoning', 'ray-tracing'] as string[],
+    projects: ['object-velocity-inference', 'graded-prompt-safety', 'kear-commonsense-reasoning', 'ureporter-sentiment-analysis', 'ray-tracing'] as string[],
     summaries: {
       'object-velocity-inference':
         'YOLOv9, DeepSORT, and kinematic constraints for vehicle velocity estimation at intersections.',
@@ -781,6 +794,8 @@ export const site = {
         'LoRA-tuned 14B–32B language models and ensembles for Bangla and code-mixed prompt safety.',
       'kear-commonsense-reasoning':
         'ELECTRA-base (110M) augmented with ConceptNet, Wiktionary, and training-set knowledge (79.19% CSQA).',
+      'ureporter-sentiment-analysis':
+        'Multilingual emotion analysis of 124 anonymous uReporter crisis reports (GPT-4o, NRC Lexicon, 6 transformers).',
       'ray-tracing':
         'C++ ray tracer with an interactive OpenGL preview and BMP output.',
     } as Record<string, string>,

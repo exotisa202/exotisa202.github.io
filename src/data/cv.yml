@@ -90,6 +90,14 @@ cv:
         highlights:
           - "Augmented ELECTRA-base (110M) with Knowledgeable External Attention (KEAR) using ConceptNet, Wiktionary, and training-set examples."
           - "Improved CommonsenseQA dev accuracy from 75.0% to 79.19% (+4.19 pp) without adding parameters, surpassing fine-tuned GPT-3 175B (73.0%)."
+      - title: An Unconventional Tale on Sentiment Analysis over Anonymous Online Reporting by the People in Bangladesh during an Outburst Period
+        authors:
+          - Afroza Parvin Disa
+        journal: Manuscript submitted to ACM CSCW
+        date: "2024"
+        highlights:
+          - "Analyzed 124 anonymous uReporter submissions (English, Bangla, Romanized Bangla) using GPT-4/GPT-4o translation, the NRC Emotion Lexicon, and six Hugging Face transformers."
+          - "Examined cross-model disagreement, negative-emotion dominance, lexicon OOV gaps, and translation/cultural bias."
     awards:
       - name: Finalist, Blockchain Olympiad Bangladesh (BCOLBD)
         date: "2022"
