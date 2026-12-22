@@ -25,6 +25,10 @@ During the internship with **Pubali Bank, Motijheel Headquarters** (Dhaka, Bangl
 
 ### Certificate of Virtual Training
 
+![Certificate of Virtual Training — eSRD-Lab (BUET) & Pubali Bank Limited](/assets/img/projects/pubali-bank-certificate-scan.jpg)
+
+[Open Certificate PDF](/assets/pdf/pubali-bank-virtual-training-certificate.pdf)
+
 | Field | Detail |
 | :--- | :--- |
 | **Certificate** | Certificate of Virtual Training (`vInternship.org`) |

@@ -174,6 +174,7 @@ export const site = {
                 links: [
                   ['Experience', '/cv/#experience'],
                   ['FDR Module & Certificate', '/projects/pubali-bank-fdr-module/'],
+                  ['Certificate (PDF)', '/assets/pdf/pubali-bank-virtual-training-certificate.pdf'],
                 ],
               },
               {
