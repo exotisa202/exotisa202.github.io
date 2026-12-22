@@ -90,7 +90,7 @@ export const site = {
 
   /** Site description. Used in meta tags. */
   description:
-    'Academic and research portfolio of Afroza Parvin Disa — Computer Vision, AI in Healthcare, Medical Imaging, and Deep Learning.',
+    'Academic and research portfolio of Afroza Parvin Disa — applying Computer Vision, Deep Learning, and Language Models across interdisciplinary domains.',
 
   /** Language code for the site. */
   lang: 'en',
@@ -147,7 +147,7 @@ export const site = {
         academic: {
           enabled: true,
           focus:
-            'I research <strong>Computer Vision</strong>, <strong>AI in Healthcare</strong>, and <strong>Medical Imaging</strong> — building physics-informed deep learning pipelines for traffic safety and safety classifiers for multilingual LLMs.',
+            'I focus on applying <strong>Computer Vision</strong>, <strong>Deep Learning</strong>, and <strong>Language Models</strong> to real-world <strong>interdisciplinary domains</strong> — from physics-informed transportation safety and AI in healthcare / medical imaging to multilingual LLM safety, commonsense reasoning, and crisis emotion analysis.',
           links: ['email', 'github_username'] as SocialKey[],
           /** Link each stop on the academic timeline to work completed there. */
           path: {
@@ -247,7 +247,7 @@ export const site = {
         day: sketch('coding-day'),
         night: sketch('coding-night'),
         bio: [
-          'I’m a Computer Vision and AI researcher, currently collaborating remotely with <a href="https://www.rmit.edu.au/">RMIT University</a> on physics-informed deep learning for traffic safety, and a B.Sc. graduate in Computer Science and Engineering from <a href="https://www.buet.ac.bd/">BUET</a>.',
+          'I’m an AI researcher with a B.Sc. in Computer Science and Engineering from <a href="https://www.buet.ac.bd/">BUET</a>, currently collaborating remotely with <a href="https://www.rmit.edu.au/">RMIT University</a> on applied deep learning for interdisciplinary research.',
         ],
         links: ['email', 'github_username'] as SocialKey[],
         aboutLinks: [] as SocialKey[],
@@ -433,7 +433,7 @@ export const site = {
             command: '/about',
             keywords: ['who', 'whoami', 'afroza', 'parvin', 'disa', 'bio', 'about'],
             answer:
-              'I’m Afroza Parvin Disa, a Computer Vision and AI researcher focusing on AI in Healthcare, Medical Imaging, physics-informed deep learning, and multilingual LLM safety.',
+              'I’m Afroza Parvin Disa, an AI researcher applying Computer Vision, Deep Learning, and Language Models across interdisciplinary domains — from transportation safety and AI in healthcare / medical imaging to multilingual LLM safety, commonsense reasoning, and crisis emotion analysis.',
             href: '#home-about',
             link: 'More about me',
           },
@@ -719,7 +719,7 @@ export const site = {
   hero: {
     aboutLabel: 'About',
     currentlyLabel: 'Currently',
-    lead: 'I research Computer Vision, AI in Healthcare, and Medical Imaging.' as string,
+    lead: 'I apply Computer Vision, Deep Learning, and Language Models across interdisciplinary domains.' as string,
     currently: [] as string[],
     primaryLinks: ['github_username', 'email'] as SocialKey[],
   },
