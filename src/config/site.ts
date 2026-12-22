@@ -170,7 +170,7 @@ export const site = {
                 org: 'Pubali Bank, Motijheel Headquarters',
                 role: 'Software Development Intern',
                 when: 'May 2023 – Jun 2023',
-                text: 'Developed a Fixed Deposit Receipt (FDR) mobile banking module (Java, Kotlin, ASP.NET Core, Oracle, REST APIs, IIS) and earned the eSRD-Lab (BUET) & Pubali Bank Virtual Training certification.',
+                text: 'Developed a Fixed Deposit Receipt (FDR) mobile banking module (Java, Kotlin, ASP.NET Core, Oracle, REST APIs, IIS) and earned the eSRD-Lab (BUET) & Pubali Bank Virtual Training certification, facilitated under the ICT Division, Government of Bangladesh.',
                 links: [
                   ['Experience', '/cv/#experience'],
                   ['FDR Module & Certificate', '/projects/pubali-bank-fdr-module/'],
@@ -408,7 +408,7 @@ export const site = {
           },
           {
             command: '/cv',
-            keywords: ['cv', 'resume', 'education', 'experience', 'buet', 'datalytics', 'pubali', 'awards'],
+            keywords: ['cv', 'resume', 'education', 'experience', 'buet', 'datalytics', 'pubali', 'ict division', 'awards'],
             answer:
               'I hold a B.Sc. in CSE from BUET, completed internships at Pubali Bank and Datalytics Labs, and collaborate remotely with RMIT University on traffic-safety research.',
             href: '/cv/',
@@ -456,7 +456,7 @@ export const site = {
           date: '2023',
           title: 'Pubali Bank',
           organization: 'Pubali Bank, Motijheel Headquarters',
-          detail: 'Software Development Intern building an FDR mobile banking module.',
+          detail: 'Software Development Intern building an FDR mobile banking module (certified via eSRD-Lab BUET & Pubali Bank, facilitated under the ICT Division).',
           link: 'My experience',
           href: '/cv/#experience',
         },

@@ -1,13 +1,13 @@
 ---
 title: Pubali Bank Mobile Banking — FDR Module
-description: Fixed Deposit Receipt (FDR) mobile banking module developed during the eSRD-Lab (BUET) & Pubali Bank Limited Mobile Systems and Software Development Virtual Training internship (May–Jun 2023).
+description: Fixed Deposit Receipt (FDR) mobile banking module developed during the eSRD-Lab (BUET) & Pubali Bank Limited Mobile Systems and Software Development Virtual Training internship, facilitated under the ICT Division, Government of Bangladesh (May–Jun 2023).
 img: /assets/img/projects/pubali-bank-certificate.png
 img_alt: Certificate of Virtual Training summary for eSRD-Lab (BUET) and Pubali Bank Limited Mobile Systems and Software Development program and FDR module stack
 importance: 5
 category: engineering
 ---
 
-Software development internship project and certification completed during the **one-month eSRD-Lab & Pubali Bank Limited Mobile Systems and Software Development Virtual Training** program (`15 May 2023 – 12 Jun 2023`), hosted via **vInternship.org** under a research grant from the **ICT Division, Government of Bangladesh**.
+Software development internship project and certification completed during the **one-month eSRD-Lab & Pubali Bank Limited Mobile Systems and Software Development Virtual Training** program (`15 May 2023 – 12 Jun 2023`), hosted via **vInternship.org** and facilitated under the **ICT Division, Government of Bangladesh** (via a research grant).
 
 ### Overview & Module Development (FDR Functionality)
 
@@ -34,7 +34,7 @@ During the internship with **Pubali Bank, Motijheel Headquarters** (Dhaka, Bangl
 | **Certificate** | Certificate of Virtual Training (`vInternship.org`) |
 | **Program Track** | Mobile Systems and Software Development |
 | **Provided by** | eSRD-Lab (Dept. of CSE, BUET) & Pubali Bank Limited |
-| **Supported by** | ICT Division, Government of Bangladesh |
+| **Facilitated under** | ICT Division, Government of Bangladesh |
 | **Duration** | 15 May 2023 – 12 Jun 2023 (1 month) |
 | **Location** | Dhaka, Bangladesh |
 | **Signatories** | **Dr. Abu Sayed Md. Latiful Hoque** (Professor, Dept. of CSE, BUET & Head of eSRD-Lab) · **Mr. Endra Mohan Sutradhar** (General Manager & Division Head, Pubali Bank Limited) |
