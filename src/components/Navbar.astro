@@ -1,0 +1,1054 @@
+---
+import type { NavDropdown, NavItem, NavLeaf } from '@config/site';
+import { illustratedHome, simpleHome, site, wovenTheme } from '@config/site';
+import { withBase } from '@utils/base';
+
+import ThemeToggle from './ThemeToggle.astro';
+
+// ── Type helpers ───────────────────────────────────────────────────────────
+function isLeaf(item: NavItem): item is NavLeaf {
+  return 'href' in item;
+}
+function isDropdown(item: NavItem): item is NavDropdown {
+  return 'children' in item;
+}
+
+// ── Active-state helpers ───────────────────────────────────────────────────
+const pathname = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  const full = `${site.base}${href}`;
+  if (href === '/') return pathname === full || pathname === site.base;
+  return pathname.startsWith(full);
+}
+
+function hasActiveChild(item: NavDropdown): boolean {
+  return item.children.some((c) => isActive(c.href));
+}
+
+const { items, labels } = site.navbar;
+const simple = simpleHome && isActive('/');
+const { artwork } = site;
+const { terminal } = artwork.weave;
+const hasAsk = illustratedHome && terminal.enabled;
+const showAsk =
+  hasAsk && (isActive('/') || (site.openSource.enabled && isActive(site.openSource.href)));
+---
+
+<nav
+  id="site-navbar"
+  class:list={['navbar fixed top-0 right-0 left-0 z-40', { 'with-ask': hasAsk }]}
+  aria-label={labels.main}
+>
+  <div class="navbar-inner">
+    <!-- Brand -->
+    <a href={`${site.base}/`} class="nav-brand">
+      {
+        artwork.enabled && artwork.signature ? (
+          <svg
+            class:list={[
+              'signature',
+              'ink-sketch',
+              { signing: artwork.motion && isActive('/') && !simple },
+            ]}
+            role="img"
+            aria-label={site.author.name}
+            viewBox="0 0 536 190"
+            preserveAspectRatio="xMinYMid meet"
+          >
+            {/* The mask follows the strokes of the original image. Once signed,
+                show the full asset so a replacement signature is never clipped. */}
+            <mask id="signature-ink">
+              <rect width="536" height="190" fill="white" />
+              <g fill="none" stroke="white" stroke-width="20" stroke-linecap="round">
+                <path pathLength="1" d="M10 70 Q46 42 150 17T205 17" />
+                <path pathLength="1" d="M127 21 Q33 162 47 174" />
+                <path
+                  pathLength="1"
+                  d="M158 98 C144 65 73 174 123 132 L165 88 Q133 146 168 121 L211 88 193 124 Q255 56 235 103 T260 95 Q309 52 267 107 C340 81 195 228 235 167 Q245 147 329 68 Q298 137 356 77 T358 104 Q420 40 397 97 Q448 45 441 86 Q448 118 503 73"
+                />
+                <path pathLength="1" d="M339 40v2" />
+                <path pathLength="1" d="M291 164 Q431 123 530 139" />
+              </g>
+            </mask>
+            <image
+              href={withBase(artwork.signature)}
+              width="536"
+              height="190"
+              mask="url(#signature-ink)"
+            />
+          </svg>
+        ) : (
+          site.author.name
+        )
+      }
+    </a>
+
+    <!-- Desktop nav -->
+    <div class="nav-links">
+      {
+        items.map((item) => {
+          if (isLeaf(item)) {
+            const active = isActive(item.href);
+            return (
+              <a
+                href={`${site.base}${item.href}`}
+                class:list={['nav-link', { 'is-active': active }]}
+                aria-current={active ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            );
+          }
+
+          if (isDropdown(item)) {
+            const active = hasActiveChild(item);
+            return (
+              <div class="nav-dropdown" role="none">
+                <button
+                  class:list={['nav-dropdown-trigger', { 'is-active': active }]}
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls={`submenu-${item.label}`}
+                >
+                  {item.label}
+                  <svg
+                    class="nav-dropdown-chevron"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+
+                <ul
+                  id={`submenu-${item.label}`}
+                  class="nav-dropdown-menu"
+                  role="menu"
+                  aria-label={item.label}
+                >
+                  {item.children.map((child) => {
+                    const childActive = isActive(child.href);
+                    return (
+                      <li role="none">
+                        <a
+                          href={`${site.base}${child.href}`}
+                          role="menuitem"
+                          tabindex="-1"
+                          class={childActive ? 'active' : ''}
+                        >
+                          {child.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          }
+        })
+      }
+    </div>
+
+    <div class="nav-actions">
+      {
+        showAsk && (
+          <button
+            type="button"
+            data-ask-toggle
+            aria-haspopup="dialog"
+            aria-controls="portfolio-ask"
+            aria-keyshortcuts="Meta+k Control+k"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m2 6 8 6-8 6" />
+              <path class="cursor" d="M13 19h8" />
+            </svg>
+            {terminal.ask}
+            <kbd aria-hidden="true" data-control-key={terminal.controlShortcut}>
+              {terminal.shortcut}
+            </kbd>
+          </button>
+        )
+      }
+      {
+        !simple && wovenTheme && artwork.weave.ascii && (
+          <button
+            type="button"
+            data-ascii-toggle
+            aria-label={artwork.weave.asciiLabel}
+            title={artwork.weave.asciiLabel}
+            aria-pressed="false"
+            hidden
+          >
+            <svg
+              width="26"
+              height="24"
+              viewBox="0 0 26 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m7 7-5 5 5 5m12-10 5 5-5 5" />
+              <path d="m15.5 3-5 18" stroke="var(--thread-color)" />
+            </svg>
+          </button>
+        )
+      }
+      {
+        site.features.search && (
+          <button
+            data-search-toggle
+            aria-label={labels.search}
+            aria-keyshortcuts={showAsk ? undefined : 'Meta+k Control+k'}
+            title={labels.search}
+            type="button"
+          >
+            <svg
+              class="search-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="8.5" />
+              <path d="m16 16 6 6" />
+            </svg>
+          </button>
+        )
+      }
+      {site.features.darkmode && <ThemeToggle />}
+      <button
+        id="navbar-toggler"
+        class="navbar-toggler collapsed"
+        aria-label={labels.menu}
+        aria-expanded="false"
+        aria-controls="navbar-collapse"
+        type="button"
+      >
+        <span class="icon-bar top-bar"></span>
+        <span class="icon-bar middle-bar"></span>
+        <span class="icon-bar bottom-bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile nav collapse -->
+  <div id="navbar-collapse" class="mobile-collapse hidden">
+    {
+      items.map((item) => {
+        if (isLeaf(item)) {
+          const active = isActive(item.href);
+          return (
+            <a
+              href={`${site.base}${item.href}`}
+              class:list={['mobile-nav-link', { 'is-active': active }]}
+              aria-current={active ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        }
+
+        if (isDropdown(item)) {
+          const active = hasActiveChild(item);
+          return (
+            <div class="mobile-dropdown">
+              <button
+                class:list={['mobile-dropdown-trigger', { 'is-active': active }]}
+                aria-expanded="false"
+              >
+                {item.label}
+                <svg
+                  class="mobile-dropdown-chevron"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="10"
+                  height="10"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <div class="mobile-dropdown-children hidden">
+                {item.children.map((child) => {
+                  const childActive = isActive(child.href);
+                  return (
+                    <a
+                      href={`${site.base}${child.href}`}
+                      class:list={['mobile-dropdown-link', { 'is-active': childActive }]}
+                      aria-current={childActive ? 'page' : undefined}
+                    >
+                      {child.label}
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        }
+      })
+    }
+  </div>
+</nav>
+
+<style>
+  .navbar {
+    container: site-nav / inline-size;
+    height: var(--navbar-height);
+    background-color: var(--global-bg-color);
+  }
+
+  .navbar-inner {
+    display: grid;
+    grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+    width: var(--folio-width);
+    height: 100%;
+    margin-inline: auto;
+    padding-inline: clamp(0.5rem, 1.35vw, 1.25rem);
+    border-bottom: 1px solid var(--global-divider-color);
+  }
+
+  .nav-brand {
+    justify-self: start;
+    font: 600 1.15rem/1.1 var(--font-serif);
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+    color: var(--global-text-color);
+  }
+
+  .signature {
+    display: block;
+    width: clamp(8.25rem, 12vw, 11rem);
+    height: calc(var(--navbar-height) * 0.75);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .signing rect {
+      animation: show-print 1.15s step-end;
+    }
+
+    .signing path {
+      stroke-dasharray: 1;
+      animation: write 160ms ease-out backwards;
+    }
+    .signing path:nth-child(2) {
+      animation-delay: 120ms;
+    }
+    .signing path:nth-child(3) {
+      animation: write 580ms 240ms linear backwards;
+    }
+    .signing path:nth-child(4) {
+      animation-delay: 810ms;
+    }
+    .signing path:nth-child(5) {
+      animation-delay: 940ms;
+    }
+  }
+
+  @keyframes show-print {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes write {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.25rem, 5vw - 2.5rem, 2.125rem);
+  }
+
+  .nav-link,
+  .nav-dropdown-trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    padding-inline: 0.4rem;
+    color: var(--global-text-color);
+    font-size: clamp(0.9375rem, 1.2vw, 1.1rem);
+    font-weight: 450;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .nav-brand:hover,
+  .nav-link:hover,
+  .nav-link.is-active,
+  .nav-dropdown-trigger:hover,
+  .nav-dropdown-trigger.is-active {
+    color: var(--global-theme-color);
+  }
+
+  /* A curved pen stroke sits just below the active page. */
+  .nav-links .is-active::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.3rem;
+    height: 0.875rem;
+    border-top: 0.18rem solid currentColor;
+    border-radius: 50%;
+    transform: rotate(-5deg);
+    pointer-events: none;
+  }
+
+  .nav-actions {
+    justify-self: end;
+    display: flex;
+    gap: clamp(0.25rem, 2vw - 0.7rem, 1.125rem);
+  }
+
+  .nav-actions > :global(button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+    color: var(--global-text-color);
+    transition: color 0.15s;
+  }
+
+  .nav-actions > :global(button:hover) {
+    color: var(--global-theme-color);
+  }
+
+  .nav-actions [data-ask-toggle] {
+    flex-direction: row;
+    gap: 0.3rem;
+    width: auto;
+    padding-inline: 0.4rem;
+    font: 580 1.15rem/1 var(--font-serif);
+  }
+
+  [data-ask-toggle] svg {
+    color: var(--global-theme-color);
+  }
+
+  [data-ask-toggle] kbd {
+    margin-left: 0.25rem;
+    padding: 0.17rem 0.32rem;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--global-divider-color);
+    background: color-mix(in srgb, currentColor 4%, transparent);
+    font: 500 0.8rem/1.2 var(--font-mono);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .navbar:has(.signing) [data-ask-toggle]:is(:hover, :focus-visible) .cursor {
+      animation: blink 0.85s step-end infinite;
+    }
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+  }
+
+  .navbar [data-ascii-toggle][hidden] {
+    display: none;
+  }
+
+  .navbar [data-ascii-toggle][aria-pressed='true'] {
+    color: var(--global-theme-color);
+    background: color-mix(in srgb, currentColor 9%, transparent);
+    border-radius: 50%;
+  }
+
+  :global(html[data-woven]) .nav-links :is(.nav-link, .nav-dropdown-trigger) {
+    font: 540 clamp(1.02rem, 1.26vw, 1.2rem)/1 var(--font-serif);
+  }
+
+  :global(html[data-woven]) .nav-links .is-active {
+    color: var(--global-text-color);
+  }
+
+  /* Cross-stitch the active page against the fabric. */
+  :global(html[data-woven]) .nav-links .is-active::after {
+    inset-inline: 0.4rem;
+    bottom: 0.3rem;
+    height: 0.375rem;
+    border: 0;
+    border-radius: 0;
+    transform: none;
+    background:
+      linear-gradient(36deg, transparent 40%, var(--thread-color) 43% 57%, transparent 60%),
+      linear-gradient(-36deg, transparent 40%, var(--thread-color) 43% 57%, transparent 60%);
+    background-size: 0.5rem 100%;
+    background-repeat: round no-repeat;
+  }
+
+  :global(html[data-woven]) .with-ask .nav-links .is-active::after {
+    background: var(--thread-color);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4Q6 0 11 3T21 3T31 3T41 3T51 3Q55 5.8 59 1' stroke='black' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
+      center / 100% 100%;
+  }
+
+  @container site-nav (min-width: 58rem) {
+    :global(html[data-woven]) .navbar-inner {
+      width: min(98%, 100rem);
+      padding-inline: 2.5vw;
+    }
+
+    :global(html[data-woven]) .signature {
+      height: 3.15rem;
+    }
+
+    .with-ask .navbar-inner {
+      grid-template-columns: 1fr auto auto;
+      column-gap: clamp(1rem, 3.3vw, 3.5rem);
+    }
+
+    /* Keep the links in place when navigating away from the home prompt. */
+    .with-ask .nav-actions {
+      width: 17.5rem;
+      justify-content: end;
+      gap: 0.15rem;
+    }
+
+    .with-ask .nav-actions :global(button) {
+      flex: none;
+    }
+
+    .with-ask .nav-actions > [data-ask-toggle] {
+      margin-right: 0.5rem;
+    }
+
+    .with-ask .nav-actions > :is([data-search-toggle], [data-ascii-toggle]) svg {
+      width: 1.23rem;
+    }
+
+    .nav-actions .navbar-toggler,
+    .mobile-collapse {
+      display: none;
+    }
+  }
+
+  @container site-nav (58rem <= width < 65rem) {
+    .with-ask .nav-actions {
+      width: 14rem;
+    }
+  }
+
+  @container site-nav (width < 65rem) {
+    [data-ask-toggle] kbd {
+      display: none;
+    }
+  }
+
+  @container site-nav (width < 58rem) {
+    .nav-actions:has([data-ask-toggle]) :is([data-search-toggle], [data-ascii-toggle]) {
+      display: none;
+    }
+    .navbar-inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.5rem;
+      padding-inline: 0.375rem 0;
+    }
+
+    .nav-brand {
+      max-width: 100%;
+      min-width: 0;
+    }
+    .signature {
+      width: min(32vw, 9rem);
+      max-width: 100%;
+    }
+
+    /* Keep separate touch targets when only the text is magnified. */
+    .nav-actions > :global(button) {
+      width: clamp(44px, 12vw, 2.75rem);
+    }
+
+    .nav-links {
+      display: none;
+    }
+
+    .nav-actions {
+      gap: 0;
+    }
+
+    .nav-actions :global(svg) {
+      width: min(1.25rem, 28px);
+      height: min(1.25rem, 28px);
+    }
+
+    .nav-actions [data-ask-toggle] {
+      padding-inline: min(0.6rem, 2.5vw);
+    }
+
+    .mobile-collapse button:is([data-search-toggle], [data-ascii-toggle]):not([hidden]) {
+      display: flex;
+      align-items: center;
+      padding: 0.6rem 1.25rem;
+      width: 100%;
+      gap: 0.6rem;
+      font: 540 1.2rem/1.25 var(--font-serif);
+      border-radius: 0;
+    }
+    .mobile-collapse :is([data-search-toggle], [data-ascii-toggle])::after {
+      content: attr(aria-label);
+    }
+  }
+
+  :global(body):has(.navbar-toggler[aria-expanded='true']) {
+    overflow: hidden;
+  }
+
+  .mobile-collapse {
+    max-height: calc(100dvh - var(--navbar-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--global-bg-color);
+    border-bottom: 1px solid var(--global-divider-color);
+    padding: 0.5rem 0;
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.65rem 1.25rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--global-text-color);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .mobile-nav-link:hover {
+    color: var(--global-theme-color);
+    background-color: var(--global-theme-tint);
+  }
+
+  .mobile-nav-link.is-active {
+    color: var(--global-theme-color);
+    border-left-color: var(--global-theme-color);
+    background-color: var(--global-theme-tint);
+    font-weight: 600;
+  }
+
+  :global(html[data-woven]) :is(.mobile-nav-link, .mobile-dropdown-trigger) {
+    font: 540 1.2rem/1.25 var(--font-serif);
+  }
+
+  :global(html[data-woven]) .mobile-nav-link.is-active {
+    border-left-color: var(--thread-color);
+  }
+
+  .mobile-dropdown-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.65rem 1.25rem;
+    border: 0;
+    background: none;
+    color: var(--global-text-color);
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mobile-dropdown-trigger.is-active {
+    color: var(--global-theme-color);
+    font-weight: 600;
+  }
+
+  .mobile-dropdown-chevron {
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .mobile-dropdown-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 1.25rem 0.5rem 2.25rem;
+    font-size: 0.9375rem;
+    color: var(--global-text-color-light);
+    text-decoration: none;
+  }
+
+  .mobile-dropdown-link.is-active {
+    color: var(--global-theme-color);
+    font-weight: 600;
+  }
+
+  /* ── Hamburger animation ────────────────────────────────────────────── */
+  .icon-bar {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background-color: var(--global-text-color);
+    border-radius: 1px;
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .icon-bar + .icon-bar {
+    margin-top: 4px;
+  }
+
+  .navbar-toggler:not(.collapsed) .top-bar {
+    transform: rotate(45deg);
+    transform-origin: 10% 10%;
+  }
+  .navbar-toggler:not(.collapsed) .middle-bar {
+    opacity: 0;
+  }
+  .navbar-toggler:not(.collapsed) .bottom-bar {
+    transform: rotate(-45deg);
+    transform-origin: 10% 90%;
+  }
+  .navbar-toggler.collapsed .top-bar,
+  .navbar-toggler.collapsed .bottom-bar {
+    transform: rotate(0);
+  }
+  .navbar-toggler.collapsed .middle-bar {
+    opacity: 1;
+  }
+
+  /* ── Desktop dropdown ───────────────────────────────────────────────── */
+  .nav-dropdown {
+    position: relative;
+  }
+
+  .nav-dropdown-chevron {
+    transition: transform 0.2s ease;
+  }
+
+  .nav-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 150px;
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+    background-color: var(--global-card-bg-color);
+    border: 1px solid var(--global-divider-color);
+    border-radius: var(--ui-radius-sm);
+    box-shadow: var(--ui-shadow-hover);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.15s,
+      transform 0.15s,
+      visibility 0s 0.15s;
+    z-index: 100;
+  }
+
+  /* Open: hover OR focus-within OR JS .is-open class */
+  .nav-dropdown:hover .nav-dropdown-menu,
+  .nav-dropdown:focus-within .nav-dropdown-menu,
+  .nav-dropdown.is-open .nav-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition:
+      opacity 0.15s,
+      transform 0.15s;
+  }
+
+  /* Rotate chevron when open */
+  .nav-dropdown:hover .nav-dropdown-chevron,
+  .nav-dropdown:focus-within .nav-dropdown-chevron,
+  .nav-dropdown.is-open .nav-dropdown-chevron {
+    transform: rotate(180deg);
+  }
+
+  .nav-dropdown-menu a {
+    display: block;
+    padding: 7px 16px;
+    font-size: 0.875rem;
+    color: var(--global-text-color);
+    text-decoration: none;
+    transition:
+      background-color 0.1s,
+      color 0.1s;
+  }
+
+  .nav-dropdown-menu a:hover,
+  .nav-dropdown-menu a:focus,
+  .nav-dropdown-menu a.active {
+    background-color: var(--global-dropdown-hover-bg);
+    color: var(--global-dropdown-hover-text);
+  }
+</style>
+
+<script>
+  import { connectAscii } from './about/ascii-print';
+
+  // AbortController tears down all listeners before each re-init,
+  // preventing document-level listener accumulation across View Transitions.
+  let navbarController: AbortController | null = null;
+
+  function initNavbar(): void {
+    navbarController?.abort();
+    navbarController = new AbortController();
+    const { signal } = navbarController;
+    connectAscii(signal);
+
+    // ── Mobile hamburger ────────────────────────────────────────────────
+    const navbar = document.getElementById('site-navbar') as HTMLElement | null;
+    const toggler = document.getElementById('navbar-toggler') as HTMLButtonElement | null;
+    const collapse = document.getElementById('navbar-collapse') as HTMLElement | null;
+
+    const closeMenu = () => {
+      collapse?.classList.add('hidden');
+      toggler?.setAttribute('aria-expanded', 'false');
+      toggler?.classList.add('collapsed');
+    };
+
+    // Use the same controls in the menu, including the active ASCII state.
+    const ask = navbar?.querySelector<HTMLButtonElement>('[data-ask-toggle]');
+    if (ask && navbar && collapse && toggler) {
+      const shortcut = ask.querySelector('kbd');
+      if (shortcut && !/Mac|iPhone|iPad/.test(navigator.platform)) {
+        shortcut.textContent = shortcut.dataset.controlKey!;
+      }
+      ask.addEventListener(
+        'click',
+        () => {
+          closeMenu();
+          ask.focus({ preventScroll: true });
+          document.dispatchEvent(new Event('portfolio:ask'));
+        },
+        { signal },
+      );
+
+      // Follow the actual menu breakpoint, including changes to text size alone.
+      let compact: boolean | undefined;
+      const utilities = navbar.querySelectorAll(
+        'button[data-ascii-toggle], button[data-search-toggle]',
+      );
+      for (const button of utilities) {
+        button.addEventListener(
+          'click',
+          () => {
+            if (!compact || collapse.classList.contains('hidden')) return;
+            toggler?.focus({ preventScroll: true });
+            closeMenu();
+          },
+          { capture: true, signal },
+        );
+      }
+      const moveUtilities = () => {
+        const showMenu = toggler.offsetWidth > 0;
+        if (compact === showMenu) return;
+        compact = showMenu;
+        closeMenu();
+        if (compact) collapse.prepend(...utilities);
+        else ask.after(...utilities);
+      };
+      moveUtilities();
+      const observer = new ResizeObserver(moveUtilities);
+      observer.observe(toggler);
+      signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+    }
+
+    toggler?.addEventListener(
+      'click',
+      () => {
+        const isOpen = !collapse?.classList.contains('hidden');
+        if (isOpen) {
+          closeMenu();
+        } else {
+          collapse?.classList.remove('hidden');
+          toggler.setAttribute('aria-expanded', 'true');
+          toggler.classList.remove('collapsed');
+        }
+      },
+      { signal },
+    );
+
+    // Dismiss the mobile menu on navigation or when focus leaves the navbar.
+    navbar?.addEventListener(
+      'focusout',
+      (event) => {
+        if (event.relatedTarget instanceof Node && !navbar.contains(event.relatedTarget))
+          closeMenu();
+      },
+      { signal },
+    );
+    document.querySelectorAll('#navbar-collapse a, [data-search-toggle]').forEach((link) => {
+      link.addEventListener('click', closeMenu, { signal });
+    });
+
+    // Close mobile menu when clicking outside the navbar
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (!collapse || collapse.classList.contains('hidden')) return;
+        if (navbar && !navbar.contains(e.target as Node)) {
+          closeMenu();
+        }
+      },
+      { signal },
+    );
+
+    // Close mobile menu on Escape and return focus to the toggle
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape' || collapse?.classList.contains('hidden')) return;
+        closeMenu();
+        toggler?.focus();
+      },
+      { signal },
+    );
+
+    // ── Mobile sub-dropdowns ──────────────────────────────────────────────
+    document.querySelectorAll('.mobile-dropdown-trigger').forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const parent = btn.closest('.mobile-dropdown');
+          const children = parent?.querySelector('.mobile-dropdown-children');
+          const chevron = btn.querySelector('.mobile-dropdown-chevron') as SVGElement | null;
+          const isOpen = !children?.classList.contains('hidden');
+          if (isOpen) {
+            children?.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+            if (chevron) chevron.style.transform = '';
+          } else {
+            children?.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+            if (chevron) chevron.style.transform = 'rotate(180deg)';
+          }
+        },
+        { signal },
+      );
+    });
+
+    // ── Desktop dropdown keyboard navigation ──────────────────────────────
+    document.querySelectorAll('.nav-dropdown').forEach((dropdown) => {
+      const trigger = dropdown.querySelector('.nav-dropdown-trigger') as HTMLButtonElement | null;
+      const menuItems = [...dropdown.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]')];
+
+      function openDropdown() {
+        dropdown.classList.add('is-open');
+        trigger?.setAttribute('aria-expanded', 'true');
+        menuItems[0]?.focus();
+      }
+
+      function closeDropdown() {
+        dropdown.classList.remove('is-open');
+        trigger?.setAttribute('aria-expanded', 'false');
+      }
+
+      trigger?.addEventListener(
+        'keydown',
+        (e: KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            openDropdown();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            openDropdown();
+            menuItems[menuItems.length - 1]?.focus();
+          }
+        },
+        { signal },
+      );
+
+      menuItems.forEach((item, i) => {
+        item.setAttribute('tabindex', '-1');
+        item.addEventListener(
+          'keydown',
+          (e: KeyboardEvent) => {
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              menuItems[(i + 1) % menuItems.length]?.focus();
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              menuItems[(i - 1 + menuItems.length) % menuItems.length]?.focus();
+            } else if (e.key === 'Escape' || e.key === 'Tab') {
+              closeDropdown();
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                trigger?.focus();
+              }
+            }
+          },
+          { signal },
+        );
+      });
+
+      // On document so needs signal to avoid accumulating across navigations
+      document.addEventListener(
+        'click',
+        (e) => {
+          if (!dropdown.contains(e.target as Node)) {
+            closeDropdown();
+          }
+        },
+        { signal },
+      );
+    });
+  }
+
+  // Initial load + re-init after every View Transition DOM swap
+  initNavbar();
+  document.addEventListener('astro:after-swap', initNavbar);
+</script>

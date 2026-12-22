@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 416" width="400" height="416" role="img" aria-label="Afroza Parvin Disa">
+  <rect width="400" height="416" rx="20" fill="#f4f1ea"/>
+  <rect x="20" y="20" width="360" height="376" rx="12" fill="none" stroke="#003dad" stroke-opacity="0.16" stroke-width="1.5"/>
+  <circle cx="200" cy="208" r="108" fill="none" stroke="#003dad" stroke-opacity="0.12" stroke-width="1.5"/>
+  <text
+    x="200"
+    y="222"
+    text-anchor="middle"
+    dominant-baseline="middle"
+    font-family="Newsreader, 'Iowan Old Style', Georgia, serif"
+    font-size="112"
+    font-weight="500"
+    letter-spacing="-4"
+    fill="#003dad"
+  >AD</text>
+  <line x1="156" y1="278" x2="244" y2="278" stroke="#003dad" stroke-opacity="0.35" stroke-width="1.5"/>
+  <text
+    x="200"
+    y="306"
+    text-anchor="middle"
+    font-family="Inter, system-ui, -apple-system, sans-serif"
+    font-size="13"
+    font-weight="500"
+    letter-spacing="2.4"
+    fill="#505567"
+  >BUET · RMIT</text>
+</svg>

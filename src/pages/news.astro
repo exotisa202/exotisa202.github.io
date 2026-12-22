@@ -1,0 +1,194 @@
+---
+import NotebookHeader from '@components/notebook/NotebookHeader.astro';
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { formatDate, isoDate } from '@utils/date';
+import { getCollection, render } from 'astro:content';
+
+const announcements = (await getCollection('announcements'))
+  .filter((e) => !e.data.hidden)
+  .sort((a, b) => {
+    if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
+    return b.data.date.getTime() - a.data.date.getTime();
+  });
+
+const rendered = await Promise.all(
+  announcements.map(async (item) => ({ item, rendered: await render(item) })),
+);
+
+const dateOptions = { year: 'numeric', month: 'short', day: 'numeric' } as const;
+const illustrated = site.artwork.enabled && site.artwork.interiors;
+---
+
+<Page title={site.sectionTitles.news} description={site.announcements.description}>
+  <div class="post">
+    <NotebookHeader section="news" />
+    <article>
+      {
+        rendered.length === 0 ? (
+          <p class="news-empty">{site.announcements.empty}</p>
+        ) : (
+          <ul class:list={['dated-list', { timeline: illustrated }]}>
+            {rendered.map(({ item, rendered: { Content } }) => (
+              <li>
+                <div class="dateline">
+                  {illustrated && (
+                    <svg class="marker" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="var(--glint)" d="M17 7c4 2 1 13-5 11S6 5 17 7" />
+                      <path
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        fill="none"
+                        d="M15 3C4-1 0 14 7 20S23 17 21 9Q20 4 11 4"
+                      />
+                    </svg>
+                  )}
+                  <time datetime={isoDate(item.data.date).slice(0, 10)}>
+                    {formatDate(item.data.date, dateOptions)}
+                  </time>
+                  {illustrated && item.data.type && <span class="news-tag">{item.data.type}</span>}
+                </div>
+                <div class="dated-body news-body">
+                  {!illustrated && item.data.type && <span class="news-tag">{item.data.type}</span>}
+                  <Content />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </article>
+  </div>
+</Page>
+
+<style>
+  .news-empty {
+    color: var(--global-text-color-light);
+  }
+
+  .dated-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .dated-list li {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--global-divider-color);
+  }
+
+  .dated-list li:last-child {
+    border-bottom: 0;
+  }
+
+  .dated-list time {
+    display: block;
+    font-family: var(--font-mono);
+    color: var(--global-text-color-light);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.22rem;
+    white-space: nowrap;
+  }
+
+  .dated-body {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--global-text-color);
+  }
+
+  .news-body :global(p) {
+    display: inline;
+    margin: 0;
+  }
+
+  .news-body :global(p + p) {
+    margin-left: 0.35rem;
+  }
+
+  .news-body :global(p + p a)::after {
+    content: ' \2197';
+    font-size: 0.8em;
+  }
+
+  .timeline li {
+    position: relative;
+    padding: 1.25rem 0 1.25rem 2rem;
+    border: none;
+  }
+
+  .timeline li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    inset: 2.1rem auto -2.1rem 0.6rem;
+    width: 1px;
+    background: var(--global-divider-color);
+  }
+
+  .marker {
+    position: absolute;
+    left: 0;
+    top: 1.5rem;
+    width: 1.2rem;
+    background: var(--global-bg-color);
+    color: var(--global-theme-color);
+  }
+
+  .timeline time {
+    font-size: 0.875rem;
+    padding-top: 0.12rem;
+  }
+
+  .timeline .news-tag {
+    font: italic 450 1.25rem/1.45 var(--font-serif);
+    color: var(--global-theme-color);
+  }
+
+  .timeline .news-body {
+    font-size: clamp(1rem, 1.2vw, 1.125rem);
+    text-wrap: pretty;
+  }
+
+  :global(html[data-woven]) .timeline .news-body {
+    max-width: 85ch;
+    font: 440 clamp(1.125rem, 1.35vw, 1.3rem)/1.45 var(--font-serif);
+  }
+
+  :global(html[data-woven]) .timeline time {
+    color: var(--global-text-color);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.notebook-motion) .marker {
+      transition: transform 300ms ease-out;
+    }
+
+    :global(.notebook-motion) li:is(:hover, :focus-within) .marker {
+      transform: rotate(60deg) scale(1.2);
+    }
+  }
+
+  @media (max-width: 540px) {
+    .dated-list li {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+    }
+
+    .dated-list time {
+      padding-top: 0;
+    }
+    .timeline .dateline {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+  }
+</style>

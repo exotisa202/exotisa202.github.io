@@ -1,0 +1,773 @@
+---
+import { illustratedHome, site } from '@config/site';
+import { withBase } from '@utils/base';
+
+import Arrow from './Arrow.astro';
+import DeskScene from './DeskScene.astro';
+
+const { weave, motion } = site.artwork;
+const { stops } = weave;
+const tickets = illustratedHome && weave.desk.tickets;
+const stopNumber = (n: number) => String(n).padStart(2, '0');
+---
+
+<woven-journey class:list={{ motion, desk: illustratedHome, tickets }}>
+  {
+    illustratedHome ? (
+      <div class="spread">
+        <>
+          <slot />
+          <DeskScene />
+        </>
+      </div>
+    ) : (
+      <div class="scenery" aria-hidden="true">
+        <div class="tapestry">
+          {(['day', 'winter', 'night'] as const).map((scene) => (
+            <div class={scene}>
+              <img
+                class:list={{ landscape: scene === 'day' }}
+                src={withBase(weave[scene])}
+                alt=""
+                width="2172"
+                height="724"
+                fetchpriority={scene === 'day' ? 'high' : 'auto'}
+              />
+              {weave.ascii && <canvas class="ascii-print" />}
+            </div>
+          ))}
+          <svg class="life" viewBox="0 0 2172 724" preserveAspectRatio="none">
+            <g class="flock" transform="translate(914 392)">
+              <image href={withBase(weave.goose)} width="88" height="47" x="-44" y="-23" />
+              <image href={withBase(weave.goose)} width="74" height="39" x="52" y="15" />
+            </g>
+            <g class="crossing" transform="translate(1940 457) rotate(-9)">
+              <image
+                class="streetcar"
+                href={withBase(weave.streetcar)}
+                width="143"
+                height="50"
+                x="-71.5"
+                y="-46"
+              />
+            </g>
+          </svg>
+        </div>
+      </div>
+    )
+  }
+  {
+    stops.length > 0 && (
+      <div class="journey">
+        <div class="track">
+          <svg
+            class="cord"
+            aria-hidden="true"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <defs>
+              <path id="red-thread" />
+            </defs>
+            <use href="#red-thread" stroke="var(--yarn-shadow)" stroke-width="3.5" />
+            <use
+              href="#red-thread"
+              stroke="var(--thread-color)"
+              stroke-width="2.9"
+              transform="translate(0 -.35)"
+            />
+            <use
+              href="#red-thread"
+              stroke="var(--yarn-light)"
+              stroke-width="1.5"
+              stroke-dasharray="2.4 3"
+              transform="translate(0 -.92)"
+            />
+          </svg>
+          <div class="ends">
+            {[weave.origin, weave.destination].map((place, index) => {
+              const stop = index === 0 ? stops[0] : stops[stops.length - 1];
+              return tickets ? (
+                <button
+                  type="button"
+                  class="city"
+                  aria-controls="journey-stops"
+                  aria-label={`${place} · ${stop.title} · ${stop.date}`}
+                >
+                  <svg
+                    viewBox="0 0 20 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M10 22C8 18 2 14 2 9a8 8 0 0 1 16 0c0 5-6 10-8 13Z" />
+                    <circle cx="10" cy="9" r="2.8" />
+                  </svg>
+                  {place}
+                </button>
+              ) : (
+                <span>{place}</span>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            class="handle"
+            aria-controls="journey-stops"
+            aria-expanded="false"
+            aria-label={weave.pull}
+            aria-describedby="pull-help"
+          >
+            <img src={withBase(weave.loop)} width="264" height="115" alt="" draggable="false" />
+            <span class="invitation">
+              {weave.pull}
+              <svg
+                width="40"
+                height="32"
+                viewBox="0 0 40 32"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <path d="M2 28Q28 33 36 4M29 9l7-6 2 8" />
+              </svg>
+            </span>
+          </button>
+          <span id="pull-help" hidden>
+            {weave.hint}
+          </span>
+        </div>
+        <div id="journey-stops" inert>
+          <div class="fold">
+            <div class="stops">
+              {stops.map((stop) => {
+                const logo = tickets && site.cv.logos[stop.organization];
+                return (
+                  <button class="stop" type="button">
+                    {logo && (
+                      <img
+                        class:list={['station-logo', logo.shape]}
+                        src={withBase(logo.src)}
+                        width="44"
+                        height="44"
+                        fetchpriority="low"
+                        alt=""
+                      />
+                    )}
+                    <span class="station">
+                      <span class="date">{stop.date}</span>
+                      <span class="stop-name">{stop.title}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div class="story">
+              <div class="captions" aria-live="polite" aria-atomic="true">
+                {stops.map((stop, index) => (
+                  <p aria-hidden="true">
+                    {tickets && (
+                      <span class="stub" aria-hidden="true">
+                        <img src={withBase(weave.streetcar)} width="340" height="119" alt="" />
+                        {stopNumber(index + 1)} / {stopNumber(stops.length)}
+                      </span>
+                    )}
+                    <span>{stop.detail}</span>
+                    <a href={withBase(stop.href)}>
+                      {stop.link} <Arrow diagonal />
+                    </a>
+                  </p>
+                ))}
+              </div>
+              <button class="dismiss" type="button" aria-label={weave.close}>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path d="M5 5l14 14M19 5 5 19" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+</woven-journey>
+
+<script>
+  import { connectJourney } from './thread-motion';
+
+  class WovenJourney extends HTMLElement {
+    dispose?: () => void;
+    connectedCallback() {
+      this.dispose = connectJourney(this);
+    }
+    disconnectedCallback() {
+      this.dispose?.();
+    }
+  }
+  if (!customElements.get('woven-journey')) customElements.define('woven-journey', WovenJourney);
+</script>
+
+<style>
+  woven-journey {
+    display: block;
+    --yarn-shadow: #790417;
+    --yarn-light: #ff626b;
+    --loop-size: min(11vw, clamp(3.5rem, 5.45vw, 5.4rem));
+  }
+
+  .spread {
+    display: grid;
+    isolation: isolate;
+  }
+  .desk .journey {
+    margin-top: -0.82rem;
+  }
+  .desk .track {
+    height: 4.3rem;
+  }
+  .desk .ends {
+    padding-top: 2.1rem;
+  }
+  .desk[data-open] .track {
+    height: 2.35rem;
+  }
+  @media (width < 60rem) {
+    .desk .invitation {
+      top: 83%;
+      left: 10%;
+      right: auto;
+      width: max-content;
+      transform: translateX(-50%);
+    }
+    .desk .invitation svg {
+      display: none;
+    }
+    .desk .ends {
+      padding: 1.8rem 0.5rem 0;
+      font-size: 0.68rem;
+    }
+  }
+  .scenery {
+    position: relative;
+    height: 21.4vw;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* The banks frame the introduction. All stitched layers share one loom. */
+  .tapestry {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    aspect-ratio: 3;
+    mask-image: linear-gradient(transparent, black 10%);
+  }
+  .tapestry > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .tapestry img {
+    width: 100%;
+    height: 100%;
+  }
+  .winter {
+    opacity: 0;
+    background: var(--global-bg-color);
+  }
+  .night {
+    display: none;
+  }
+  :global([data-theme='dark']) .night {
+    display: block;
+  }
+  :global([data-theme='dark']) :is(.day, .winter) {
+    display: none;
+  }
+  :global([data-theme='dark']) woven-journey {
+    --yarn-shadow: #ba1835;
+    --yarn-light: #ffb68b;
+  }
+  :global([data-theme='dark']) .handle img {
+    filter: brightness(1.5);
+  }
+
+  .journey {
+    display: none;
+    position: relative;
+    user-select: none;
+  }
+  /* JS updates these coordinates directly, including in reduced motion mode. */
+  .handle,
+  .cord,
+  woven-journey :global(.flock),
+  woven-journey :global(.crossing) {
+    transition-property: none;
+  }
+  [data-ready] .journey {
+    display: block;
+  }
+  .track {
+    position: relative;
+    height: 4.55rem;
+    margin-bottom: var(--pull, 0px);
+  }
+  .cord {
+    position: absolute;
+    width: 100%;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 1px rgb(60 5 7 / 21%));
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    width: var(--folio-width);
+    margin-inline: auto;
+    padding-top: 2.2rem;
+    font: 620 clamp(0.73rem, 0.98vw, 0.93rem)/1.1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.115em;
+  }
+  button {
+    background: none;
+    color: inherit;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .handle {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    width: max(44px, var(--loop-size));
+    height: 3rem;
+    touch-action: none;
+    cursor: grab;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    translate: -10% -50%;
+    outline-offset: -1px;
+    border-radius: 45%;
+  }
+  .handle:active {
+    cursor: grabbing;
+  }
+  .handle img {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    translate: 0 -78%;
+    width: var(--loop-size);
+    height: auto;
+    transform-origin: 10% 78%;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 1px rgb(66 17 0 / 17%));
+  }
+  .invitation {
+    position: absolute;
+    top: 75%;
+    right: 83%;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+    font: italic 480 clamp(1.05rem, 1.45vw, 1.32rem)/1 var(--font-serif);
+    min-height: 2.65rem;
+  }
+  .invitation svg {
+    margin-top: -0.72rem;
+  }
+  .handle:is(:hover, :focus-visible) .invitation {
+    color: var(--thread-color);
+  }
+  .handle[aria-expanded='true'] .invitation,
+  [data-open] .ends {
+    visibility: hidden;
+  }
+
+  /* Restore focus immediately on close, even when reduced motion gives every
+     element a small transition duration, including inherited visibility. */
+  .tickets .ends,
+  .tickets .city {
+    transition-property: none;
+  }
+  .city {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.43em;
+    min-height: 44px;
+    margin-top: -0.84rem;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+  }
+  .city:last-child {
+    flex-direction: row-reverse;
+  }
+  .city svg {
+    width: 1.08em;
+    color: var(--thread-color);
+  }
+  .city:is(:hover, :focus-visible) {
+    color: var(--global-theme-color);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  #journey-stops {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  .fold {
+    overflow: hidden;
+  }
+  [data-open] #journey-stops {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  [data-open] .track {
+    height: 2.25rem;
+  }
+  .stops {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+  .stop {
+    font: 500 clamp(1rem, 1.65vw, 1.45rem)/1.25 var(--font-serif);
+    min-height: 3.6rem;
+    padding-block: 0.3rem;
+  }
+  .stop .date {
+    display: block;
+    font: 580 clamp(0.65rem, 0.94vw, 0.83rem)/1.5 var(--font-mono);
+    letter-spacing: 0.085em;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+  .stop[aria-current] {
+    color: var(--thread-color);
+  }
+  .stop:hover,
+  .dismiss:hover {
+    color: var(--global-theme-color);
+  }
+  .stop:focus-visible {
+    outline-offset: -3px;
+  }
+  .story {
+    position: relative;
+    margin: 0.55rem auto 0;
+    width: var(--folio-width);
+    padding: 0.75rem 3rem;
+    border-bottom: 1px solid var(--global-divider-color);
+  }
+  .captions {
+    display: grid;
+    user-select: text;
+    text-align: center;
+    font: 430 clamp(1.05rem, 1.52vw, 1.4rem)/1.35 var(--font-serif);
+    text-wrap: balance;
+  }
+  .captions p {
+    grid-area: 1 / 1;
+    margin: 0;
+    transition-property: none;
+  }
+  .captions a {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.3em;
+    margin: 0.45rem auto 0;
+    font: 550 0.88rem/1.5 var(--font-sans);
+  }
+  .captions a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .captions p[aria-hidden='true'] {
+    visibility: hidden;
+  }
+  .dismiss {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+
+  @media (width < 48rem) {
+    .scenery {
+      height: 37vw;
+    }
+    .tapestry {
+      aspect-ratio: 2.6;
+    }
+    .invitation {
+      top: 90%;
+      right: 73%;
+    }
+    .invitation svg {
+      width: 1.4rem;
+    }
+    .story {
+      padding-inline: 0.25rem 2.75rem;
+    }
+    .captions {
+      text-align: start;
+      text-wrap: pretty;
+    }
+    .captions a {
+      margin-left: 0;
+    }
+    .stop .date {
+      letter-spacing: 0.025em;
+    }
+  }
+
+  .tickets .stop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.55rem, 1vw, 1rem);
+    text-align: left;
+  }
+  .station-logo {
+    width: clamp(2.1rem, 3.2vw, 3rem);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+  .station-logo.circle {
+    border-radius: 50%;
+  }
+  .station-logo.padded {
+    scale: 1.3;
+  }
+  :global([data-theme='dark']) .station-logo.crest {
+    background: var(--photo-paper);
+    padding: 2px;
+    border-radius: 50%;
+  }
+  .tickets .stop-name {
+    position: relative;
+    font-weight: 550;
+  }
+  .tickets .date {
+    margin-bottom: 0.16rem;
+    color: var(--global-text-color-light);
+  }
+  .tickets [aria-current] .stop-name::after {
+    content: '';
+    position: absolute;
+    left: -3%;
+    right: 0;
+    bottom: -0.12rem;
+    height: 0.18em;
+    background: var(--thread-color);
+    clip-path: polygon(0 51%, 44% 0, 97% 14%, 100% 71%, 53% 53%, 3% 100%);
+  }
+  .tickets .story {
+    --print: color-mix(in srgb, var(--glint) 28%, var(--global-divider-color));
+    --ticket: color-mix(in srgb, var(--glint) 12%, var(--global-bg-color));
+    width: min(var(--folio-width), 68rem);
+    margin-block: 0.65rem 1.1rem;
+    padding: 0.45rem 3.6rem 0.45rem 0;
+    border-block: 1px solid var(--print);
+    background: var(--ticket);
+    --punch: transparent 0.46rem, black 0.5rem;
+    mask:
+      radial-gradient(circle at left, var(--punch)) intersect,
+      radial-gradient(circle at right, var(--punch));
+  }
+  :global([data-theme='dark']) .tickets .story {
+    --ticket: color-mix(in srgb, var(--global-theme-color) 11%, var(--global-bg-color));
+    --print: color-mix(in srgb, var(--global-theme-color) 36%, transparent);
+  }
+  .tickets .dismiss {
+    right: 0.65rem;
+  }
+  .tickets .captions p {
+    display: grid;
+    grid-template-columns: 8.2rem 1fr auto;
+    align-items: center;
+    gap: 1.35rem;
+    font-size: clamp(1.05rem, 1.35vw, 1.2rem);
+    text-align: left;
+    text-wrap: pretty;
+  }
+  .tickets .captions a {
+    margin: 0;
+    min-height: 2.5rem;
+    font-size: clamp(0.9rem, 1.14vw, 1rem);
+  }
+  .tickets .captions a :global(svg) {
+    flex: none;
+  }
+  .stub {
+    align-self: stretch;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.2rem;
+    padding-block: 0.25rem;
+    border-right: 1px dashed var(--print);
+    font: 600 0.77rem/1.4 var(--font-mono);
+    letter-spacing: 0.09em;
+    color: var(--thread-color);
+  }
+  .stub img {
+    width: 4.8rem;
+    height: auto;
+  }
+
+  @media (width < 60rem) {
+    .tickets .captions p {
+      grid-template-columns: 6rem 1fr;
+      grid-template-rows: 1fr auto;
+      gap: 0 1rem;
+      padding-top: 0.33rem;
+      font-size: 1rem;
+    }
+    .tickets .captions a {
+      min-height: 2rem;
+    }
+    .stub {
+      grid-row: span 2;
+    }
+    .stub img {
+      width: 70%;
+    }
+  }
+  @media (width < 40rem) {
+    .tickets .stop {
+      flex-direction: column;
+      text-align: center;
+      gap: 0.38rem;
+    }
+    .station-logo {
+      width: 1.85rem;
+    }
+    .tickets .station {
+      font-size: 1rem;
+    }
+    .tickets .date {
+      font-size: clamp(0.575rem, 2.65vw, 0.7rem);
+    }
+    .tickets .story {
+      padding: 0.38rem 2.85rem 0.15rem 0;
+    }
+    .tickets .captions p {
+      grid-template-columns: 18% 1fr;
+      gap: 0 0.72rem;
+    }
+    .stub {
+      font-size: clamp(0.55rem, 2.55vw, 0.72rem);
+      letter-spacing: 0;
+      margin-bottom: 0.5rem;
+    }
+    .tickets .dismiss {
+      right: 0.16rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .motion .station-logo {
+      transition: translate 260ms ease;
+    }
+    .motion .stop:is(:hover, :focus-visible) .station-logo {
+      translate: 0 -0.18rem;
+    }
+    .motion.tickets .stop-name::after {
+      transform-origin: left;
+      animation: ink-stop 320ms ease-out;
+    }
+    .motion [aria-hidden='false'] .stub img {
+      animation: tram-in 500ms cubic-bezier(0.24, 1.45, 0.45, 1);
+    }
+    @keyframes tram-in {
+      from {
+        translate: -35% 0;
+      }
+    }
+    @keyframes ink-stop {
+      from {
+        scale: 0 1;
+      }
+    }
+    .motion .streetcar {
+      animation: arrive 2.6s 250ms cubic-bezier(0.22, 0.62, 0.3, 1) backwards;
+    }
+    .motion .flock image {
+      animation: glide 2.4s ease-in-out backwards;
+    }
+    .motion .flock image + image {
+      animation-delay: 150ms;
+    }
+    .motion .handle img {
+      transition:
+        rotate 200ms,
+        scale 200ms;
+    }
+    .motion .handle:is(:hover, :focus-visible) img {
+      rotate: -8deg;
+      scale: 1.08;
+    }
+    .motion[data-dragging] .handle img {
+      rotate: -21deg;
+      scale: 1.12;
+    }
+    .motion #journey-stops {
+      transition:
+        grid-template-rows 0.42s ease,
+        opacity 0.28s;
+    }
+    .motion .track {
+      transition: height 0.35s ease;
+    }
+    .motion .captions [aria-hidden='false'] {
+      animation: stitch-in 0.31s ease-out;
+    }
+    .motion .winter {
+      transition: opacity 500ms;
+    }
+    @keyframes arrive {
+      from {
+        transform: translateX(450px);
+      }
+    }
+    @keyframes glide {
+      from {
+        transform: translate(-86px, 14px);
+        opacity: 0;
+      }
+    }
+    @keyframes stitch-in {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+    }
+  }
+</style>

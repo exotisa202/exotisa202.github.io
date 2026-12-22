@@ -1,0 +1,101 @@
+---
+import MarginDrawing from '@components/notebook/MarginDrawing.astro';
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('posts', (p) => !p.data.hidden && !p.data.draft);
+
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags ?? []) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+
+const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<Page title="Tags" description={`All post tags on ${site.author.name}'s blog`}>
+  <nav aria-label="Breadcrumb" class="mb-4 text-sm">
+    <a href={`${site.base}/blog/`} class="archive-back-link">&larr; Back to blog</a>
+  </nav>
+
+  <div class="post">
+    <header class="post-header">
+      <MarginDrawing src={site.artwork.archives} />
+      <h1 class="post-title">Tags</h1>
+    </header>
+    {
+      tags.length === 0 ? (
+        <p style="color: var(--global-text-color-light);">No tags yet.</p>
+      ) : (
+        <div class="tag-cloud" role="list">
+          {tags.map(([tag, count]) => (
+            <a
+              role="listitem"
+              href={`${site.base}/blog/tag/${tag}/`}
+              class:list={['tag-item', { 'tag-item--single': count === 1 }]}
+              title={`${count} post${count !== 1 ? 's' : ''}`}
+            >
+              <span class="tag-name">{tag}</span>
+              <span class="tag-count">{count}</span>
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</Page>
+
+<style>
+  .archive-back-link {
+    color: var(--global-theme-color);
+    text-decoration: none;
+  }
+
+  .archive-back-link:hover {
+    color: var(--global-hover-color);
+    text-decoration: underline;
+  }
+
+  /* Tags as a flowing list of text links, each with its post count. */
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    padding: 0.5rem 0 1.5rem;
+  }
+
+  .tag-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0.2rem 0;
+    color: var(--global-text-color);
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-decoration-color: var(--global-divider-color);
+    text-underline-offset: 4px;
+    transition:
+      color 0.15s ease,
+      text-decoration-color 0.15s ease;
+  }
+
+  .tag-item:hover {
+    color: var(--global-theme-color);
+    text-decoration-color: currentColor;
+  }
+
+  /* Tags used once step back so the recurring topics stand out. */
+  .tag-item--single {
+    color: var(--global-text-color-light);
+  }
+
+  .tag-count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--global-text-color-light);
+  }
+</style>

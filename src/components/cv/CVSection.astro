@@ -1,0 +1,105 @@
+---
+import { withBase } from '@utils/base';
+import type { ComponentProps } from 'astro/types';
+
+import CVIcon from './CVIcon.astro';
+
+interface Props {
+  title: string;
+  id: ComponentProps<typeof CVIcon>['name'];
+  drawing?: string;
+  illustrated?: boolean;
+}
+
+const { title, id, drawing, illustrated = false } = Astro.props;
+const headingId = `${id}-heading`;
+---
+
+<section class="cv-section" aria-labelledby={headingId}>
+  <a class="anchor" id={id} aria-hidden="true" tabindex="-1"></a>
+  <h2 id={headingId} class="cv-section-title">
+    {illustrated && <CVIcon name={id} />}
+    {title}
+    {
+      illustrated && drawing && (
+        <img
+          class="ink-sketch"
+          src={withBase(drawing)}
+          alt=""
+          width="450"
+          height="360"
+          loading="lazy"
+        />
+      )
+    }
+  </h2>
+  <slot />
+</section>
+
+<style>
+  .cv-section:not(:first-child) {
+    margin-top: 2.25rem;
+  }
+
+  .cv-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    font: italic 470 clamp(1.75rem, 2.5vw, 2.25rem)/1.15 var(--font-serif);
+    letter-spacing: -0.025em;
+    color: var(--global-theme-color);
+    margin: 0 0 var(--space-4);
+  }
+
+  .cv-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--global-divider-color);
+  }
+
+  .ink-sketch {
+    display: none;
+  }
+
+  /* The drawing moves into the heading when there is no room for the sidebar. */
+  @media screen and (max-width: 768px) {
+    .cv-section:not(:first-child) {
+      margin-top: var(--space-6);
+    }
+    .ink-sketch {
+      display: block;
+      width: min(22%, 6rem);
+      order: 1;
+    }
+    .cv-section-title:has(.ink-sketch) :global(svg) {
+      display: none;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media screen and (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+      :global(.notebook-motion) .ink-sketch {
+        animation: unroll linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
+  @keyframes unroll {
+    from {
+      opacity: 0.25;
+      transform: translateY(0.5rem) rotate(5deg);
+    }
+  }
+
+  @media print {
+    .cv-section:not(:first-child) {
+      margin-top: 1.25rem;
+    }
+    .cv-section-title {
+      font-size: 1.4rem;
+      margin-bottom: 0.5rem;
+    }
+  }
+</style>

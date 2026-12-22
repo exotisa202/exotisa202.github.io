@@ -1,0 +1,222 @@
+---
+import { site } from '@config/site';
+
+interface Props {
+  class?: string;
+}
+
+const { theme } = site.navbar.labels;
+const { enabled, motion, scenes } = site.artwork;
+---
+
+<button
+  data-light-toggle
+  data-theme-motion={enabled && motion && scenes ? '' : undefined}
+  data-label-light={theme.light}
+  data-label-dark={theme.dark}
+  class:list={['theme-toggle-btn', Astro.props.class]}
+  type="button"
+  title={theme.dark}
+  aria-label={theme.dark}
+>
+  <slot>
+    <!-- Moon icon: shown in light mode (click to go dark) -->
+    <span data-light-toggle-icon="moon">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M22.5 14A10.5 10.5 0 1 1 10 1.5 8.5 8.5 0 0 0 22.5 14Z"></path>
+      </svg>
+    </span>
+
+    <!-- Sun icon: shown in dark mode (click to go light) -->
+    <span data-light-toggle-icon="sun">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+    </span>
+  </slot>
+</button>
+
+<style>
+  [data-light-toggle-icon='sun'],
+  :global(html[data-theme='dark']) [data-light-toggle-icon='moon'] {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) [data-light-toggle-icon='sun'] {
+    display: block;
+  }
+
+  /* Restrict the reveal to theme changes, leaving Astro's route transitions alone. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-theme-spread]::view-transition) {
+      pointer-events: none;
+    }
+
+    :global(html[data-theme-spread]::view-transition-old(root)),
+    :global(html[data-theme-spread]::view-transition-new(root)) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    :global(html[data-theme-spread]::view-transition-new(root)) {
+      animation: ink-spread 550ms cubic-bezier(0.38, 0, 0.18, 1) both;
+    }
+
+    :global(html[data-theme-spread]) [data-light-toggle-icon] {
+      animation: turn-icon 440ms cubic-bezier(0.24, 1.4, 0.46, 1);
+    }
+  }
+
+  @keyframes ink-spread {
+    from {
+      clip-path: circle(0 at var(--ink-center));
+    }
+    to {
+      clip-path: circle(var(--ink-radius) at var(--ink-center));
+    }
+  }
+
+  @keyframes turn-icon {
+    from {
+      transform: rotate(-65deg) scale(0.55);
+    }
+    to {
+      transform: rotate(0) scale(1);
+    }
+  }
+</style>
+
+<script>
+  // Base applies the initial theme before paint and restores it on navigation.
+  function syncToggle() {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-light-toggle]')) {
+      const label = isDark ? button.dataset.labelLight : button.dataset.labelDark;
+      if (label) {
+        button.title = label;
+        button.setAttribute('aria-label', label);
+      }
+    }
+    document.getElementById('theme-color')?.setAttribute('content', isDark ? '#111317' : '#faf9f6');
+  }
+
+  let spread: ViewTransition | undefined;
+
+  function applyTheme() {
+    const { dataset } = document.documentElement;
+    dataset.theme = dataset.themeSetting;
+    syncToggle();
+  }
+
+  function clearSpread() {
+    const root = document.documentElement;
+    delete root.dataset.themeSpread;
+    root.style.removeProperty('--ink-center');
+    root.style.removeProperty('--ink-radius');
+    spread = undefined;
+  }
+
+  function interruptSpread() {
+    if (!spread) return;
+    spread.skipTransition();
+    clearSpread();
+    // A second action may arrive before the browser captures the old view.
+    applyTheme();
+  }
+
+  function toggleTheme(this: HTMLButtonElement) {
+    const repeated = !!spread;
+    interruptSpread();
+    const root = document.documentElement;
+    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.themeSetting = theme;
+    localStorage.setItem('theme', theme);
+
+    if (
+      repeated ||
+      !this.hasAttribute('data-theme-motion') ||
+      !document.startViewTransition ||
+      document.activeViewTransition ||
+      root.hasAttribute('data-astro-transition') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return applyTheme();
+
+    const { left, top, right, bottom, width, height } = this.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    // During snapshot capture the browser can retarget a second click to the root.
+    // Handle only clicks inside this button, and only for the current transition.
+    const repeat = (event: MouseEvent) => {
+      if (event.target !== root || spread !== transition) return;
+      const { clientX, clientY } = event;
+      if (clientX >= left && clientX <= right && clientY >= top && clientY <= bottom)
+        toggleTheme.call(this);
+    };
+    const transition = document.startViewTransition(() => {
+      if (spread !== transition) return;
+      root.style.setProperty('--ink-center', `${x}px ${y}px`);
+      root.style.setProperty('--ink-radius', `${Math.ceil(radius)}px`);
+      root.dataset.themeSpread = '';
+      applyTheme();
+    });
+    spread = transition;
+    document.addEventListener('click', repeat);
+    // Skipping rejects ready, but still invokes the update and resolves finished.
+    transition.ready.catch(() => {});
+    transition.finished.then(() => {
+      document.removeEventListener('click', repeat);
+      if (spread === transition) clearSpread();
+    });
+  }
+
+  function initToggle() {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-light-toggle]')) {
+      button.addEventListener('click', toggleTheme);
+    }
+    syncToggle();
+  }
+
+  initToggle();
+  document.addEventListener('astro:after-preparation', interruptSpread);
+  document.addEventListener('astro:after-swap', initToggle);
+
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    if (!localStorage.getItem('theme')) {
+      document.documentElement.dataset.theme = event.matches ? 'dark' : 'light';
+      syncToggle();
+    }
+  });
+</script>

@@ -1,0 +1,7 @@
+# Co-author display name overrides.
+# Add entries here as:
+# LastName:
+#   url: https://example.com
+#   scholar: SCHOLAR_ID
+#   orcid: 0000-0000-0000-0000
+{}

@@ -1,0 +1,444 @@
+---
+import CVEntry from '@components/cv/CVEntry.astro';
+import CVIcon from '@components/cv/CVIcon.astro';
+import CVProfile from '@components/cv/CVProfile.astro';
+import CVSection from '@components/cv/CVSection.astro';
+import InkUnderline from '@components/notebook/InkUnderline.astro';
+import NotebookHeader from '@components/notebook/NotebookHeader.astro';
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { withBase } from '@utils/base';
+import type { JSONResume, RenderCV, RenderCVEntry } from '@utils/cv';
+import { formatCVDate, formatDateRange } from '@utils/cv';
+import yaml from 'js-yaml';
+
+import IconFilePdf from '~icons/fa-solid/file-pdf';
+
+import cvRaw from '../data/cv.yml?raw';
+import resumeData from '../data/resume.json';
+
+const { cv, artwork } = site;
+const { labels } = cv;
+const illustrated = artwork.enabled && artwork.interiors && cv.illustrated;
+const rc = cv.format === 'rendercv' ? (yaml.load(cvRaw) as RenderCV).cv : null;
+const jr = cv.format === 'jsonresume' ? (resumeData as JSONResume) : null;
+
+const profile =
+  rc ??
+  (jr?.basics && {
+    ...jr.basics,
+    website: jr.basics.url,
+    location: [
+      jr.basics.location?.city,
+      jr.basics.location?.region,
+      jr.basics.location?.countryCode,
+    ]
+      .filter(Boolean)
+      .join(', '),
+  });
+
+// Give both data formats the same entry layout while keeping their section order.
+const education =
+  rc?.sections?.education ??
+  jr?.education?.map((e) => ({
+    ...e,
+    degree: e.studyType,
+    start_date: e.startDate,
+    end_date: e.endDate,
+    highlights: e.courses,
+  }));
+const experience =
+  rc?.sections?.experience ??
+  jr?.work?.map((e) => ({
+    ...e,
+    company: e.name,
+    start_date: e.startDate,
+    end_date: e.endDate,
+  }));
+const publications =
+  rc?.sections?.publications ??
+  jr?.publications?.map((e) => ({
+    title: e.name,
+    journal: e.publisher,
+    date: e.releaseDate,
+    url: e.url,
+    highlights: e.summary ? [e.summary] : [],
+  }));
+const awards =
+  rc?.sections?.awards ??
+  jr?.awards?.map((e) => ({
+    name: e.title,
+    issuer: e.awarder,
+    date: e.date,
+    highlights: e.summary ? [e.summary] : [],
+  }));
+const skills =
+  rc?.sections?.skills ??
+  jr?.skills?.map((e) => ({ label: e.name, details: e.keywords?.join(', ') }));
+const languages =
+  rc?.sections?.languages ?? jr?.languages?.map((e) => ({ label: e.language, details: e.fluency }));
+const interests =
+  rc?.sections?.interests ??
+  jr?.interests?.map((e) => ({ label: e.name, details: e.keywords?.join(', ') }));
+
+const sections: Partial<
+  Record<
+    'education' | 'experience' | 'publications' | 'awards' | 'skills' | 'languages' | 'interests',
+    RenderCVEntry[]
+  >
+> = {
+  ...(jr ? { experience, education } : { education, experience }),
+  publications,
+  awards,
+  skills,
+  languages,
+  interests,
+};
+type SectionId = keyof typeof sections;
+const visible = (Object.keys(sections) as SectionId[]).filter((id) => sections[id]?.length);
+const toc: ('contact' | SectionId)[] = profile ? ['contact', ...visible] : visible;
+const headings = { ...labels, awards: cv.awardsHeading, publications: labels.publicationsHeading };
+
+function entryProps(section: SectionId, entry: RenderCVEntry) {
+  const { highlights, url, location } = entry;
+  if (section === 'publications') {
+    return {
+      title: entry.title ?? '',
+      subtitle: [entry.authors?.join(', '), entry.journal].filter(Boolean).join(' — '),
+      dates: formatCVDate(entry.date),
+      url: entry.doi ? `https://doi.org/${entry.doi}` : url,
+      highlights,
+    };
+  }
+  if (section === 'awards') {
+    return {
+      title: entry.name ?? '',
+      subtitle: entry.issuer,
+      dates: formatCVDate(entry.date),
+      highlights,
+    };
+  }
+  const school = section === 'education';
+  const subtitle = school ? entry.institution : entry.company;
+  return {
+    title: school
+      ? [entry.degree, entry.area].filter(Boolean).join(labels.degreeSeparator)
+      : (entry.position ?? ''),
+    subtitle,
+    organization: illustrated ? subtitle : undefined,
+    dates: formatDateRange(entry.start_date, entry.end_date),
+    location,
+    highlights,
+    url,
+  };
+}
+---
+
+<Page title={site.sectionTitles.cv} description={labels.description}>
+  <div class="post">
+    <NotebookHeader section="cv">
+      {
+        cv.pdfPath && (
+          <a
+            href={withBase(cv.pdfPath)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cv-download-btn"
+          >
+            <IconFilePdf width={14} height={14} aria-hidden="true" />
+            <span>{cv.downloadLabel}</span>
+          </a>
+        )
+      }
+    </NotebookHeader>
+    <article class:list={['cv-page-wrapper', { 'cv-illustrated': illustrated }]}>
+      {
+        toc.length > 0 && (
+          <nav class="cv-sidebar-toc" aria-label={labels.navigation}>
+            <ul>
+              {toc.map((id, index) => (
+                <li>
+                  <a
+                    href={`#${id}`}
+                    class="cv-toc-link"
+                    aria-current={index === 0 ? 'location' : undefined}
+                  >
+                    {illustrated && <CVIcon name={id} />}
+                    <span class="toc-label">
+                      {labels[id]}
+                      {illustrated && (
+                        <span class="mark">
+                          <InkUnderline />
+                        </span>
+                      )}
+                    </span>
+                    {illustrated && cv.drawings[id] && (
+                      <img
+                        class="ink-sketch"
+                        data-sketch={id}
+                        src={withBase(cv.drawings[id])}
+                        width="450"
+                        height="360"
+                        alt=""
+                      />
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+      <div class="cv">
+        {profile && <CVProfile {...profile} illustrated={illustrated} />}
+        {
+          visible.map((id) => (
+            <CVSection
+              title={headings[id]}
+              id={id}
+              illustrated={illustrated}
+              drawing={cv.drawings[id]}
+            >
+              {id === 'skills' || id === 'interests' || id === 'languages' ? (
+                <dl class="cv-skill-grid">
+                  {sections[id]?.map((entry) => (
+                    <>
+                      <dt>{entry.label}</dt>
+                      <dd>{entry.details}</dd>
+                    </>
+                  ))}
+                </dl>
+              ) : (
+                <ul class="cv-entry-list">
+                  {sections[id]?.map((entry) => (
+                    <CVEntry {...entryProps(id, entry)} />
+                  ))}
+                </ul>
+              )}
+            </CVSection>
+          ))
+        }
+      </div>
+    </article>
+  </div>
+</Page>
+
+<script>
+  function initCvToc() {
+    const links = document.querySelectorAll<HTMLAnchorElement>('.cv-toc-link');
+    const sections = Array.from(links).flatMap((link) => {
+      const anchor = document.getElementById(link.hash.slice(1));
+      return anchor ? [{ link, anchor }] : [];
+    });
+    if (!sections.length) return;
+
+    // Each anchor already includes the sticky navbar offset. Several short
+    // sections can be visible together, so follow the last one past the top.
+    let active = sections.find(({ link }) => link.hasAttribute('aria-current'))?.link;
+    function update() {
+      // A short final section may never reach the top of the viewport.
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const atEnd = maxScroll > 1 && window.scrollY >= maxScroll - 1;
+      const current = atEnd
+        ? (sections.find(
+            ({ link, anchor }) =>
+              link.hash === location.hash && anchor.getBoundingClientRect().top >= -1,
+          ) ?? sections.at(-1))
+        : (sections.findLast(({ anchor }) => anchor.getBoundingClientRect().top <= 1) ??
+          sections[0]);
+      if (!current || active === current.link) return;
+      active?.removeAttribute('aria-current');
+      active = current.link;
+      active.setAttribute('aria-current', 'location');
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    window.addEventListener('scroll', update, { signal, passive: true });
+    window.addEventListener('resize', update, { signal });
+    window.addEventListener('hashchange', update, { signal });
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
+    update();
+  }
+
+  initCvToc();
+  document.addEventListener('astro:after-swap', initCvToc);
+</script>
+
+<style>
+  .cv-download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.7rem;
+    padding: 0.35rem 1.1em;
+    border-radius: 0.48rem;
+    background-color: var(--global-theme-color);
+    color: var(--global-hover-text-color);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .cv-download-btn:hover {
+    background-color: var(--global-hover-color);
+    color: var(--global-hover-text-color);
+  }
+
+  .cv-page-wrapper {
+    display: grid;
+    grid-template-columns: minmax(9.75rem, 17%) minmax(0, 1fr);
+    gap: 3%;
+    align-items: start;
+  }
+
+  @media screen and (min-width: 82rem) {
+    :global(html:not([data-woven])) .cv-page-wrapper {
+      margin-inline: -1.5rem;
+      --margin-space: 3.2rem;
+    }
+  }
+
+  .cv-sidebar-toc {
+    position: sticky;
+    top: calc(var(--navbar-height) + 1rem);
+    padding-top: 0.8rem;
+    margin-left: calc(-1 * var(--margin-space, 0px));
+    padding-left: var(--margin-space, 0px);
+    background: var(--global-bg-color);
+    overflow-x: hidden;
+    max-height: calc(100dvh - var(--navbar-height) - 1.5rem);
+    padding-bottom: var(--space-1);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .cv-sidebar-toc ul {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .cv-sidebar-toc:has(img)::after {
+    display: block;
+    content: '';
+    aspect-ratio: 5/4;
+    margin-left: calc(-1 * var(--margin-space, 0px));
+    margin-top: var(--space-8);
+  }
+  .cv-toc-link {
+    display: flex;
+    gap: 0.6em;
+    align-items: center;
+    padding: 0.56em 0;
+    font: 440 clamp(1.08rem, 1.52vw, 1.42rem)/1.2 var(--font-serif);
+    letter-spacing: -0.018em;
+    color: var(--global-text-color);
+  }
+  .cv-toc-link:hover,
+  .cv-toc-link:focus-visible {
+    color: var(--global-theme-color);
+  }
+  .cv-toc-link:focus-visible {
+    outline-offset: -2px;
+  }
+  .cv-toc-link[aria-current] {
+    font-style: italic;
+    font-weight: 550;
+  }
+  .toc-label {
+    position: relative;
+    --stroke-bottom: -0.12em;
+    --stroke-delay: 0ms;
+  }
+  .cv-toc-link:not([aria-current]) .mark {
+    display: none;
+  }
+  .cv-toc-link .ink-sketch {
+    position: absolute;
+    width: calc(100% + var(--margin-space, 0px));
+    max-width: none;
+    top: calc(100% + var(--space-8));
+    left: calc(-1 * var(--margin-space, 0px));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cv-toc-link[aria-current] .ink-sketch {
+    opacity: 1;
+  }
+  .cv {
+    container: cv / inline-size;
+    min-width: 0;
+    grid-column: -2;
+  }
+  .cv-entry-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .cv-skill-grid {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, 27%) minmax(0, 1fr);
+    margin: 0;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .cv-skill-grid dt,
+  .cv-skill-grid dd {
+    margin: 0;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--global-divider-color);
+  }
+  .cv-skill-grid dt {
+    padding-right: 1.35rem;
+    font: 500 1.3rem/1.25 var(--font-serif);
+  }
+  .cv-skill-grid dt:last-of-type,
+  .cv-skill-grid dd:last-of-type {
+    border: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.notebook-motion) .cv-download-btn {
+      transition: background-color 0.15s ease;
+    }
+    :global(.notebook-motion) .cv-toc-link .ink-sketch {
+      transition:
+        opacity 160ms ease,
+        transform 260ms ease-in;
+      transform: translateY(-6px) rotate(-3deg);
+    }
+    :global(.notebook-motion) .cv-toc-link[aria-current] .ink-sketch {
+      transform: none;
+      transition:
+        opacity 440ms ease 120ms,
+        transform 480ms ease-out;
+    }
+  }
+  @media (max-width: 768px), print {
+    .cv-page-wrapper {
+      display: block;
+    }
+    .cv-sidebar-toc {
+      display: none;
+    }
+  }
+  @media (max-width: 540px) {
+    .cv-skill-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cv-skill-grid dt {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .cv-skill-grid dd {
+      padding-top: 0.25rem;
+    }
+  }
+  @media print {
+    .cv {
+      container-type: normal;
+    }
+    .cv-skill-grid {
+      font-size: 0.9rem;
+    }
+  }
+</style>

@@ -1,0 +1,329 @@
+---
+import type { SocialKey } from '@config/site';
+import { site } from '@config/site';
+import { withBase } from '@utils/base';
+
+import IconArxiv from '~icons/academicons/arxiv';
+import IconGoogleScholar from '~icons/academicons/google-scholar';
+import IconInspire from '~icons/academicons/inspire';
+import IconOrcid from '~icons/academicons/orcid';
+import IconResearchgate from '~icons/academicons/researchgate';
+import IconGithub from '~icons/fa-brands/github';
+import IconGitlab from '~icons/fa-brands/gitlab';
+import IconInstagram from '~icons/fa-brands/instagram';
+import IconLinkedin from '~icons/fa-brands/linkedin';
+import IconMastodon from '~icons/fa-brands/mastodon';
+import IconMedium from '~icons/fa-brands/medium';
+import IconTwitter from '~icons/fa-brands/twitter';
+import IconYoutube from '~icons/fa-brands/youtube';
+import IconEnvelope from '~icons/fa-solid/envelope';
+import IconFilePdf from '~icons/fa-solid/file-pdf';
+import IconRss from '~icons/fa-solid/rss';
+
+interface Props {
+  /** Additional CSS classes for the container */
+  class?: string;
+  /** Icon size in pixels */
+  size?: number;
+  /** 'inline' keeps labels without a primary button in the woven masthead. */
+  variant?: 'icons' | 'buttons' | 'inline' | 'profile';
+  /** Only render these platforms, in this order. Defaults to every configured platform. */
+  include?: readonly SocialKey[];
+}
+
+const { class: className = '', size = 18, variant = 'icons', include } = Astro.props;
+const s = site.socials;
+
+type SocialLink = {
+  key: SocialKey;
+  href: string;
+  Icon: typeof IconGithub;
+};
+
+const links: SocialLink[] = [];
+
+if (s.email) {
+  links.push({ key: 'email', href: `mailto:${s.email}`, Icon: IconEnvelope });
+}
+if (s.x_username) {
+  links.push({
+    key: 'x_username',
+    href: `https://x.com/${s.x_username}`,
+    Icon: IconTwitter,
+  });
+}
+if (s.linkedin_username) {
+  links.push({
+    key: 'linkedin_username',
+    href: `https://www.linkedin.com/in/${s.linkedin_username}`,
+    Icon: IconLinkedin,
+  });
+}
+if (s.github_username) {
+  links.push({
+    key: 'github_username',
+    href: `https://github.com/${s.github_username}`,
+    Icon: IconGithub,
+  });
+}
+if (s.gitlab_username) {
+  links.push({
+    key: 'gitlab_username',
+    href: `https://gitlab.com/${s.gitlab_username}`,
+    Icon: IconGitlab,
+  });
+}
+if (s.scholar_userid) {
+  links.push({
+    key: 'scholar_userid',
+    href: `https://scholar.google.com/citations?user=${s.scholar_userid}`,
+    Icon: IconGoogleScholar,
+  });
+}
+if (s.orcid_id) {
+  links.push({
+    key: 'orcid_id',
+    href: `https://orcid.org/${s.orcid_id}`,
+    Icon: IconOrcid,
+  });
+}
+if (s.inspire_id) {
+  links.push({
+    key: 'inspire_id',
+    href: `https://inspirehep.net/authors/${s.inspire_id}`,
+    Icon: IconInspire,
+  });
+}
+if (s.researchgate_username) {
+  links.push({
+    key: 'researchgate_username',
+    href: `https://www.researchgate.net/profile/${s.researchgate_username}`,
+    Icon: IconResearchgate,
+  });
+}
+if (s.arxiv_id) {
+  links.push({
+    key: 'arxiv_id',
+    href: `https://arxiv.org/a/${s.arxiv_id}.html`,
+    Icon: IconArxiv,
+  });
+}
+if (s.youtube_id) {
+  links.push({
+    key: 'youtube_id',
+    href: `https://www.youtube.com/@${s.youtube_id}`,
+    Icon: IconYoutube,
+  });
+}
+if (s.instagram_username) {
+  links.push({
+    key: 'instagram_username',
+    href: `https://www.instagram.com/${s.instagram_username}`,
+    Icon: IconInstagram,
+  });
+}
+if (s.mastodon_url) {
+  links.push({ key: 'mastodon_url', href: s.mastodon_url, Icon: IconMastodon });
+}
+if (s.bluesky_handle) {
+  links.push({
+    key: 'bluesky_handle',
+    href: `https://bsky.app/profile/${s.bluesky_handle}`,
+    Icon: IconTwitter,
+  });
+}
+if (s.medium_username) {
+  links.push({
+    key: 'medium_username',
+    href: `https://medium.com/@${s.medium_username}`,
+    Icon: IconMedium,
+  });
+}
+if (s.cv_pdf) {
+  links.push({ key: 'cv_pdf', href: withBase(s.cv_pdf), Icon: IconFilePdf });
+}
+if (s.rss_icon) {
+  links.push({ key: 'rss_icon', href: `${site.base}/rss.xml`, Icon: IconRss });
+}
+
+const shown = include ? include.flatMap((key) => links.filter((link) => link.key === key)) : links;
+const labelled = variant !== 'icons';
+---
+
+<div class={`social-links social-links--${variant} ${className}`}>
+  {
+    shown.map((link) => (
+      <a
+        href={link.href}
+        aria-label={site.socialLabels[link.key]}
+        title={site.socialLabels[link.key]}
+        target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+        rel={link.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+        class="social-link"
+      >
+        {labelled && ['cv_pdf', 'scholar_userid', 'email'].includes(link.key) ? (
+          <svg
+            width={size + 2}
+            height={size + 2}
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            {link.key === 'cv_pdf' && <path d="M12 2v14m-5-5 5 5 5-5M3 15v6h18v-6" />}
+            {link.key === 'scholar_userid' && (
+              <path d="m1 9 11-5 11 5-11 5zM5 11v6q7 6 14 0v-6m4-2v7" />
+            )}
+            {link.key === 'email' && (
+              <>
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m3 6 9 7 9-7" />
+              </>
+            )}
+          </svg>
+        ) : (
+          <link.Icon width={size} height={size} aria-hidden="true" />
+        )}
+        {labelled && (
+          <span>
+            {variant === 'inline' && link.key === 'scholar_userid'
+              ? site.artwork.weave.scholarLabel
+              : site.socialLabels[link.key]}
+          </span>
+        )}
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .social-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    color: var(--global-text-color);
+    text-decoration: none;
+    border-radius: var(--ui-radius-sm);
+    transition:
+      color 0.15s,
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+
+  .social-link:hover {
+    color: var(--global-theme-color);
+  }
+
+  .social-links--inline {
+    container-type: inline-size;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .social-links--inline .social-link {
+    gap: 0.45em;
+    min-height: 2.75rem;
+    color: var(--global-theme-color);
+    font: 530 clamp(1rem, 2.65cqi, 1.2rem)/1 var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  .social-links--inline .social-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @container (width < 34rem) {
+    .social-links--inline .social-link {
+      min-width: 2.75rem;
+    }
+
+    .social-links--inline:has(> :nth-child(5)) .social-link:not(:first-child) span {
+      display: none;
+    }
+  }
+
+  .social-links--buttons {
+    align-items: center;
+    gap: var(--space-1) clamp(0.7rem, 1.52vw, 1.4rem);
+  }
+
+  .social-links--buttons .social-link {
+    gap: 0.4em;
+    min-width: 0;
+    min-height: 2.7rem;
+    font-size: clamp(0.84rem, 1.03vw, 0.95rem);
+    letter-spacing: -0.015em;
+    font-weight: 475;
+  }
+
+  .social-links--buttons .social-link:not(:first-child) svg {
+    color: var(--global-theme-color);
+  }
+
+  .social-links--buttons .social-link:first-child {
+    padding: 0.35rem 1.1em;
+    border-radius: 0.48rem;
+    color: var(--global-hover-text-color);
+    background-color: var(--global-theme-color);
+  }
+
+  .social-links--buttons .social-link:first-child:hover {
+    background-color: var(--global-hover-color);
+  }
+
+  @container (width >= 22rem) {
+    .social-links--buttons .social-link:first-child {
+      margin-right: var(--separator-gap, 1.25rem);
+      position: relative;
+    }
+
+    .social-links--buttons .social-link:first-child:not(:only-child)::after {
+      content: '';
+      position: absolute;
+      left: calc(100% + var(--separator-gap, 1.25rem));
+      height: 57%;
+      border-right: 1px solid var(--global-text-color-light);
+    }
+  }
+
+  @container (34rem <= width < 40rem) {
+    .social-links--buttons {
+      --separator-gap: 0.85rem;
+      justify-content: space-between;
+      column-gap: 0.5rem;
+    }
+  }
+
+  @container (width < 34rem) {
+    .social-links--buttons {
+      justify-content: space-between;
+      max-width: 29rem;
+      gap: 0;
+    }
+
+    .social-links--buttons .social-link:not(:first-child) {
+      width: clamp(2.25rem, 11vw, 2.75rem);
+    }
+
+    .social-links--buttons .social-link:not(:first-child) span {
+      display: none;
+    }
+
+    .social-links--buttons .social-link:not(:first-child) svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+</style>

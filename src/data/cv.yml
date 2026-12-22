@@ -1,0 +1,100 @@
+cv:
+  name: Afroza Parvin Disa
+  email: afrozadisa202@gmail.com
+  website: https://exotisa202.github.io
+  summary: >-
+    Computer Vision and AI researcher with a B.Sc. in Computer Science and Engineering from BUET.
+    Currently collaborating remotely with RMIT University on physics-informed deep learning for
+    traffic safety, alongside research in graded prompt-safety classifiers for multilingual LLMs.
+  social_networks:
+    - network: GitHub
+      username: exotisa202
+  sections:
+    education:
+      - institution: Bangladesh University of Engineering and Technology
+        area: Computer Science and Engineering
+        degree: B.Sc.
+        start_date: 2019-04
+        end_date: 2025-03
+        location: Dhaka, Bangladesh
+        highlights:
+          - "**Undergraduate Thesis:** Augmenting Transformer Architecture with External Knowledge for Commonsense Reasoning (ConceptNet, Wiktionary, ELECTRA on CommonsenseQA)."
+          - "Treasurer, Bangladesh Women in CSE Club (BWCSE), May 2023 – May 2024."
+    experience:
+      - company: RMIT University
+        position: Remote Researcher
+        start_date: 2025-05
+        end_date: present
+        highlights:
+          - "Collaborated with a PhD researcher on an interdisciplinary transportation safety study of a high-volume intersection in Australia."
+          - "Built a speed estimation deep learning pipeline using YOLOv9 and DeepSORT tracking, and computed surrogate safety metrics (PET, TTC, DAG)."
+          - "Integrated kinematic constraints (v = u + at) into a deep learning model, compared performance against a standard baseline, and proposed a new approach to safety measurement."
+          - "*Comparative Analysis of Deep Learning and Physics-Informed Deep Learning for Estimating Vehicle Velocity at Intersections* — accepted for presentation at the 47th Australasian Transport Research Forum (ATRF) 2026."
+      - company: Datalytics Labs
+        position: CV Researcher
+        start_date: 2024-08
+        end_date: 2024-09
+        highlights:
+          - "Implemented the Florence2 model and fine-tuned vision models for precise object labeling and real-time weapon detection in videos."
+          - "Enabled advanced threat identification and security alert systems through computer vision techniques."
+      - company: Pubali Bank, Motijheel Headquarters
+        position: Software Development Intern
+        start_date: 2023-05
+        end_date: 2023-06
+        location: Dhaka, Bangladesh
+        highlights:
+          - "Developed a module with FDR functionality for the mobile banking app using Oracle, .NET, and REST APIs."
+          - "Internship facilitated through the BUET Virtual Internship program."
+      - company: Bangladesh Women in CSE Club (BWCSE)
+        position: Treasurer
+        start_date: 2023-05
+        end_date: 2024-05
+        location: BUET
+        highlights:
+          - "Organized and executed seminars and project showcasing programs promoting women's involvement in Computer Science and Engineering."
+    publications:
+      - title: Comparative Analysis of Deep Learning and Physics-Informed Deep Learning for Estimating Vehicle Velocity at Intersections
+        authors:
+          - Md Shohel Parvez
+          - Afroza Parvin Disa
+          - Sara Moridpour
+          - Richard Tay
+          - Amir Shtayat
+        journal: 47th Australasian Transport Research Forum (ATRF 2026), Sydney, Australia
+        date: "2026"
+        highlights:
+          - "Accepted for presentation (Paper 103)."
+      - title: Graded Prompt-Safety Classifiers for Bangla and Code-Mixed Inputs
+        authors:
+          - Afroza Parvin Disa
+        journal: BLP 2027 and LangCode 2027
+        date: "2026-11"
+        highlights:
+          - "LoRA-tuned 14B–32B language models, source-aware training, teacher-guided learning, and six-model ensemble (0.809 dev score)."
+          - "Ranked 2nd (96.14) on the LangCode development leaderboard for unsafe code-mixed coding prompts."
+      - title: An Automated Deep Learning Framework for Trajectory Extraction and Traffic Conflict Prediction Using Surrogate Safety Measures
+        authors:
+          - Afroza Parvin Disa
+        journal: Under review
+        date: "2026"
+        highlights:
+          - "Deep learning pipeline for road-user detection, tracking, trajectory extraction, and traffic conflict prediction."
+    awards:
+      - name: Finalist, Blockchain Olympiad Bangladesh (BCOLBD)
+        date: "2022"
+        issuer: Blockchain Olympiad Bangladesh
+        highlights:
+          - "Team: IceBlizzard (with Swarnali Saha and Sanjida Islam Era)."
+      - name: 60% Scholarship, ISCEA PTAK PRIZE – Global Supply Chain Case Competition
+        date: "2019"
+        issuer: ISCEA
+        highlights:
+          - "Team: BUET-0112-19 (with Farhan Tanvir, Era Sanjida Islam, and Maneesha Rani Saha)."
+    interests:
+      - label: Research Interests
+        details: Computer Vision, AI in Healthcare, Medical Imaging
+    skills:
+      - label: Programming & Machine Learning
+        details: Python, C/C++, Java, JavaScript, SQL, Bash, NLP, Clustering, CNNs, RNNs/LSTMs, Transformers
+      - label: Tools & Technologies
+        details: Node.js, Docker, MongoDB, Oracle/PLSQL, SQLite, Wireshark, Zeek, Postman, LaTeX

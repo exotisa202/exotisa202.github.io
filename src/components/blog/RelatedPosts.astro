@@ -1,0 +1,164 @@
+---
+import { site } from '@config/site';
+import { withBase } from '@utils/base';
+import { formatDate, isoDate } from '@utils/date';
+import type { CollectionEntry } from 'astro:content';
+
+import IconCalendar from '~icons/fa-solid/calendar';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+  /** Limit tag links to topics shared with the current article, when known. */
+  currentTags?: string[];
+}
+
+const { posts, currentTags } = Astro.props;
+if (posts.length === 0) return;
+---
+
+<section class="related-posts" data-pagefind-ignore>
+  <h3>{site.blog.relatedHeading}</h3>
+
+  <ul class="related-list">
+    {
+      posts.map((post) => {
+        const { date } = post.data;
+        const sharedTags = currentTags
+          ? post.data.tags.filter((tag) => currentTags.includes(tag))
+          : post.data.tags;
+        const drawing =
+          site.artwork.enabled && site.artwork.interiors && site.artwork.posts[post.id];
+        return (
+          <li class:list={['related-item', { illustrated: drawing }]}>
+            <a href={`${site.base}/blog/${post.id}/`} class="related-title">
+              {drawing && (
+                <img
+                  class="ink-sketch"
+                  src={withBase(drawing)}
+                  loading="lazy"
+                  width="456"
+                  height="304"
+                  alt=""
+                />
+              )}
+              {post.data.title}
+            </a>
+            <div class="related-meta">
+              <IconCalendar />
+              <time datetime={isoDate(date)}>{formatDate(date)}</time>
+              {sharedTags.length > 0 && (
+                <>
+                  <span aria-hidden="true">&middot;</span>
+                  {sharedTags.map((tag) => (
+                    <a href={`${site.base}/blog/tag/${tag}/`} class="related-tag">
+                      #{tag}
+                    </a>
+                  ))}
+                </>
+              )}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
+
+<style>
+  .related-posts {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--global-divider-color);
+  }
+
+  .related-posts h3 {
+    font-size: 1.45rem;
+    font-weight: 500;
+    color: var(--global-text-color);
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+    margin-bottom: 0.25rem;
+  }
+
+  .illustrated {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    overflow-wrap: anywhere;
+    min-height: 5.5rem;
+    padding-right: min(30%, 8rem);
+  }
+
+  .illustrated .ink-sketch {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(26%, 7rem);
+    height: 100%;
+    object-fit: contain;
+  }
+
+  :global(.notebook) .related-posts h3 {
+    font: italic 440 1.85rem/1.2 var(--font-serif);
+    color: var(--global-theme-color);
+    margin-bottom: 1rem;
+  }
+
+  :global(.notebook) .related-title {
+    font: 500 1.25rem/1.2 var(--font-serif);
+  }
+
+  .related-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .related-item {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--global-divider-color);
+  }
+
+  .related-item:first-child {
+    border-top: 1px solid var(--global-divider-color);
+  }
+
+  .related-title {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--global-text-color);
+    text-decoration: none;
+    margin-bottom: 0.25rem;
+    transition: color 0.15s ease;
+  }
+
+  .related-title:hover {
+    color: var(--global-theme-color);
+  }
+
+  .related-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--global-text-color-light);
+  }
+
+  .related-meta svg {
+    display: inline !important;
+    width: 0.7rem;
+    height: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  .related-tag {
+    color: var(--global-text-color-light);
+    text-decoration: none;
+  }
+
+  .related-tag:hover {
+    color: var(--global-theme-color);
+  }
+</style>

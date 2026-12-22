@@ -1,0 +1,77 @@
+{
+  "basics": {
+    "name": "Afroza Parvin Disa",
+    "label": "Computer Vision & AI Researcher",
+    "email": "afrozadisa202@gmail.com",
+    "url": "https://exotisa202.github.io",
+    "summary": "Computer Vision and AI researcher with a B.Sc. in Computer Science and Engineering from BUET.",
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "exotisa202",
+        "url": "https://github.com/exotisa202"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "RMIT University",
+      "position": "Remote Researcher",
+      "startDate": "2025-05",
+      "endDate": "present",
+      "highlights": [
+        "Built a speed estimation deep learning pipeline using YOLOv9 and DeepSORT with surrogate safety metrics (PET, TTC, DAG).",
+        "Integrated kinematic constraints (v = u + at) into a deep learning model (ATRF 2026)."
+      ]
+    },
+    {
+      "name": "Datalytics Labs",
+      "position": "CV Researcher",
+      "startDate": "2024-08",
+      "endDate": "2024-09",
+      "highlights": [
+        "Implemented Florence2 and fine-tuned vision models for object labeling and real-time weapon detection in videos."
+      ]
+    },
+    {
+      "name": "Pubali Bank, Motijheel Headquarters",
+      "position": "Software Development Intern",
+      "startDate": "2023-05",
+      "endDate": "2023-06",
+      "highlights": [
+        "Developed an FDR module for the mobile banking app using Oracle, .NET, and REST APIs."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Bangladesh University of Engineering and Technology",
+      "area": "Computer Science and Engineering",
+      "studyType": "B.Sc.",
+      "startDate": "2019-04",
+      "endDate": "2025-03"
+    }
+  ],
+  "awards": [
+    {
+      "title": "Finalist, Blockchain Olympiad Bangladesh (BCOLBD)",
+      "date": "2022",
+      "awarder": "Blockchain Olympiad Bangladesh"
+    },
+    {
+      "title": "60% Scholarship, ISCEA PTAK PRIZE – Global Supply Chain Case Competition",
+      "date": "2019",
+      "awarder": "ISCEA"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Programming & Machine Learning",
+      "keywords": ["Python", "C/C++", "Java", "JavaScript", "SQL", "Bash", "NLP", "CNNs", "RNNs/LSTMs", "Transformers"]
+    },
+    {
+      "name": "Tools & Technologies",
+      "keywords": ["Node.js", "Docker", "MongoDB", "Oracle/PLSQL", "SQLite", "Wireshark", "Zeek", "Postman", "LaTeX"]
+    }
+  ]
+}
