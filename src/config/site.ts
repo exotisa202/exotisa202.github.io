@@ -170,8 +170,11 @@ export const site = {
                 org: 'Pubali Bank, Motijheel Headquarters',
                 role: 'Software Development Intern',
                 when: 'May 2023 – Jun 2023',
-                text: 'Developed an FDR module for the mobile banking app using Oracle, .NET, and REST APIs through the BUET Virtual Internship program.',
-                links: [['Experience', '/cv/#experience']],
+                text: 'Developed a Fixed Deposit Receipt (FDR) mobile banking module (Java, Kotlin, ASP.NET Core, Oracle, REST APIs, IIS) and earned the eSRD-Lab (BUET) & Pubali Bank Virtual Training certification.',
+                links: [
+                  ['Experience', '/cv/#experience'],
+                  ['FDR Module & Certificate', '/projects/pubali-bank-fdr-module/'],
+                ],
               },
               {
                 name: 'Datalytics Labs',
@@ -648,7 +651,7 @@ export const site = {
     format: 'rendercv' as 'rendercv' | 'jsonresume',
     pdfPath: '',
     downloadLabel: 'Download PDF',
-    awardsHeading: 'Honors & Awards',
+    awardsHeading: 'Honors, Awards & Certifications',
     illustrated: true,
     logos: {
       'Bangladesh University of Engineering and Technology': {
