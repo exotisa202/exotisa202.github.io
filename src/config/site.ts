@@ -292,7 +292,7 @@ export const site = {
             },
             {
               id: 'beyond-the-seas',
-              detail: 'University recommendation system using web scraping and Google Calendar API.',
+              detail: 'Graduate-study explorer built with React, Express, and PostgreSQL for university discovery, SQL-based matching, and shortlisting.',
               image: sketch('anvil'),
               height: 280,
               animation: 'strike',
@@ -400,7 +400,7 @@ export const site = {
           },
           {
             command: '/projects',
-            keywords: ['project', 'projects', 'code', 'software', 'github', 'ray tracing', 'beyondtheseas'],
+            keywords: ['project', 'projects', 'code', 'software', 'github', 'ray tracing', 'beyondtheseas', 'learnearn'],
             answer:
               'I build computer vision pipelines, graphics engines, and full-stack software — including Object Velocity Inference, a C++ ray tracer, BeyondTheSeas, and LearnEarn.',
             href: '/projects/',
