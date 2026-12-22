@@ -248,7 +248,7 @@ export const site = {
         day: sketch('coding-day'),
         night: sketch('coding-night'),
         bio: [
-          'I’m an AI researcher based in <strong>Edmonton, Canada</strong> (with a valid Canadian work permit), holding a B.Sc. in Computer Science and Engineering from <a href="https://www.buet.ac.bd/">BUET</a> and currently collaborating remotely with <a href="https://www.rmit.edu.au/">RMIT University</a> on applied deep learning for interdisciplinary research.',
+          'I’m a Computer Vision researcher based in <strong>Edmonton, Canada</strong> (with a valid Canadian work permit), holding a B.Sc. in Computer Science and Engineering from <a href="https://www.buet.ac.bd/">BUET</a> and currently collaborating remotely with <a href="https://www.rmit.edu.au/">RMIT University</a> on applied deep learning for interdisciplinary research.',
         ],
         links: ['email', 'github_username'] as SocialKey[],
         aboutLinks: [] as SocialKey[],
@@ -434,7 +434,7 @@ export const site = {
             command: '/about',
             keywords: ['who', 'whoami', 'afroza', 'parvin', 'disa', 'bio', 'about', 'edmonton', 'canada', 'location', 'work permit'],
             answer:
-              'I’m Afroza Parvin Disa, an AI researcher based in Edmonton, Canada (valid Canadian work permit), applying Computer Vision, Deep Learning, and Language Models across interdisciplinary domains — from transportation safety and AI in healthcare / medical imaging to multilingual LLM safety, commonsense reasoning, and crisis emotion analysis.',
+              'I’m Afroza Parvin Disa, a Computer Vision researcher based in Edmonton, Canada (valid Canadian work permit), applying Computer Vision, Deep Learning, and Language Models across interdisciplinary domains — from transportation safety and AI in healthcare / medical imaging to multilingual LLM safety, commonsense reasoning, and crisis emotion analysis.',
             href: '#home-about',
             link: 'More about me',
           },
