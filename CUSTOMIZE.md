@@ -160,7 +160,7 @@ socials: {
 Edit `src/data/about.mdx` to change the biography. The homepage draws from these sources.
 
 - **Selected research** uses entries with `selected = {true}` in `src/data/papers.bib`. Keep submission status in `note` for papers without a venue. Drawings are optional and keyed by BibTeX identifier in `site.artwork.papers`.
-- **Featured project** follows the selected papers on the homepage. Set `site.selectedWork.featuredProject.enabled` to `false` to hide it. The `id` points to a project in `src/content/projects/` and supplies the title and GitHub link. Edit `summary`, `caption` and `outcomes` together when switching studies. The chart uses one dot per task and lists the count for each outcome. The default counts come from `src/config/scoped-memory.ts`.
+- **Featured project** follows the selected papers on the homepage. Set `site.selectedWork.featuredProject.enabled` to `false` to hide it. The `id` points to a project in `src/content/projects/` and supplies the title and GitHub link. Edit `summary`, `caption` and `outcomes` together when switching studies. The chart uses one dot per task and lists the count for each outcome.
 - **News** appears alongside research on wide screens and follows it on narrow screens. The timeline uses up to `site.announcements.limit` items from `src/content/announcements/`. A section spans the full width when the other one is hidden.
 - **Selected work** uses the ordered project IDs in `site.selectedWork.projects`. Each ID matches a filename in `src/content/projects/`. Set `site.selectedWork.summaries[id]` to override its description on the homepage.
 - **Latest posts** appears next to About and shows up to `site.latestPosts.limit` published, visible posts from `src/content/posts/`.
@@ -278,8 +278,7 @@ The following settings live under `site.artwork.weave`.
 - **`desk.riverClock.enabled`** ends the About section with a time comparison.
   Match `originZone` and `destinationZone` to the two city labels using IANA time zone
   names. The browser calculates both dates from the same instant, including daylight
-  saving changes. On browsers with time zone data from before IANA 2026c, the
-  Edmonton clock accounts for [Alberta's move to permanent UTC−6](https://www.alberta.ca/albertas-new-time-system-abt).
+  saving changes.
   Drag or use arrow keys to move up to 12 hours either way in 30-minute
   steps. The reset button or Escape returns to live time. Edit `label`, `hint` and
   `reset` for the controls. The skies use 6 a.m. to 6 p.m. as daytime for each city,
@@ -415,17 +414,6 @@ The site also respects the visitor's reduced-motion preference.
 ---
 
 ## 6. Blog posts
-
-The Scoped Memory article at `/blog/scoped-memory/` pairs an MDX research post with
-a record player and interactive study figures. Set `site.scopedMemory.enabled` in
-`src/config/site.ts` to `false` for the standard post layout without demo links.
-The two project pages that link to it, UI copy and track names live in
-`src/config/scoped-memory.ts`. Artwork and audio live in `public/assets/scoped-memory/`.
-The player reads 56 normalized RMS samples per track from
-`src/components/scoped-memory/waves.json`. The music clips and rule changes run locally.
-Set `videoId` in `src/config/scoped-memory.ts` to change the captioned YouTube
-walkthrough and its direct link. Update the duration in the watch label and post caption
-when you replace the video.
 
 Create `.md` or `.mdx` files in `src/content/posts/`:
 

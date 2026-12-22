@@ -268,7 +268,7 @@ const topics = [
           void ask(endpoint, answer);
           return;
         }
-        // Prefer a specific phrase like "scoped memory" over a general topic like "AI".
+        // Prefer a specific multi-word phrase over a general topic keyword.
         let match = -1;
         let longest = 0;
         commands.forEach((command, index) => {

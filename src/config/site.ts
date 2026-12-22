@@ -5,8 +5,6 @@
  * All configuration is fully typed — your editor will catch mistakes.
  */
 
-import { memory } from './scoped-memory';
-
 // ─── Navigation types (exported for use in Navbar.astro / SearchTrigger) ────
 
 /** A simple navigation link. */
@@ -75,8 +73,8 @@ const sketch = (name: string) => `/assets/img/notebook/${name}.webp`;
 
 export const site = {
   sectionTitles,
-  /** Enable the interactive Scoped Memory article and its project links. */
-  scopedMemory: { ...memory, enabled: false },
+  /** Optional interactive project demo link configuration (disabled). */
+  scopedMemory: { enabled: false, slug: '', href: '', launch: '', projects: [] as string[] },
   // ─── Derived deployment values ────────────────────────────────────────────
 
   /** Site origin from Astro's resolved `site` option. */
